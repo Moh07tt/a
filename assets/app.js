@@ -162,7 +162,9 @@ function setActiveTab(name){
     const selected=link.getAttribute("href")==="#"+active || (active==="overview"&&link.getAttribute("href")==="#overview");
     link.classList.toggle("active",selected);
   });
-  history.replaceState(null,"","#"+(active==="overview"?"overview":active));
+  const nextUrl=new URL(window.location.href);
+  nextUrl.hash=active==="overview"?"overview":active;
+  history.replaceState(null,"",nextUrl.toString());
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",event=>{

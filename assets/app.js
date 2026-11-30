@@ -6,11 +6,26 @@ const KEV_URLS = [
 ];
 const $ = (id) => document.getElementById(id);
 let kevItems = [];
-let lang = localStorage.getItem("kgt-lang") || "en";
+function detectInitialLanguage(){
+  const requested=new URLSearchParams(window.location.search).get("lang");
+  if(requested==="ar"||requested==="en")return requested;
+  const saved=localStorage.getItem("kgt-lang");
+  if(saved==="ar"||saved==="en")return saved;
+  const preferences=(Array.isArray(navigator.languages)&&navigator.languages.length)?navigator.languages:[navigator.language||"en"];
+  return preferences.some(value=>/^ar(?:-|$)/i.test(value))?"ar":"en";
+}
+let lang=detectInitialLanguage();
+function getDisplayLocale(){
+  const preferences=(Array.isArray(navigator.languages)&&navigator.languages.length)?navigator.languages:[navigator.language||""];
+  const match=preferences.find(value=>new RegExp("^"+lang+"(?:-|$)","i").test(value));
+  return match|| (lang==="ar"?"ar":"en-GB");
+}
+function formatNumber(value){return new Intl.NumberFormat(getDisplayLocale()).format(value);}
 
 const translations = {
   en: {
     workspace:"WORKSPACE", overview:"Overview", vulnerabilities:"Vulnerabilities", alerts:"Security alerts", sources:"Intelligence sources", iraqWatch:"Iraq Cyber Watch", methodology:"Methodology",
+    skipToContent:"Skip to main content", mainNavigation:"Main navigation", sectionNavigation:"Dashboard sections", metaDescription:"Free public cyber threat intelligence dashboard with Arabic and English support.", privacyLink:"Privacy", accessibilityLink:"Accessibility",
     systemOperational:"System operational", publicFeeds:"Public data feeds", liveMonitoring:"LIVE MONITORING", globalThreatMonitor:"GLOBAL THREAT MONITOR",
     dashboardTitle:"Cyber threat intelligence,<br>in one place.", dashboardSubtitle:"Monitor exploited vulnerabilities and security advisories from trusted public sources.",
     publicIntel:"PUBLIC INTELLIGENCE", waitingForData:"Waiting for data…", threatSnapshot:"THREAT SNAPSHOT", securityOverview:"Security overview", refreshData:"Refresh data",
@@ -31,6 +46,7 @@ const translations = {
   },
   ar: {
     workspace:"مساحة العمل", overview:"نظرة عامة", vulnerabilities:"الثغرات", alerts:"التنبيهات الأمنية", sources:"مصادر الاستخبارات", iraqWatch:"مراقبة العراق السيبرانية", methodology:"المنهجية والمصادر",
+    skipToContent:"انتقل إلى المحتوى الرئيسي", mainNavigation:"التنقل الرئيسي", sectionNavigation:"أقسام لوحة المعلومات", metaDescription:"منصة استخبارات سيبرانية عامة ومجانية تدعم العربية والإنجليزية.", privacyLink:"الخصوصية", accessibilityLink:"إمكانية الوصول",
     systemOperational:"النظام يعمل", publicFeeds:"مصادر بيانات عامة", liveMonitoring:"مراقبة مباشرة", globalThreatMonitor:"مراقبة التهديدات العالمية",
     dashboardTitle:"استخبارات التهديدات<br>السيبرانية في مكان واحد.", dashboardSubtitle:"تابع الثغرات المستغلة والتحذيرات الأمنية من مصادر عامة موثوقة.",
     publicIntel:"استخبارات مفتوحة", waitingForData:"بانتظار البيانات…", threatSnapshot:"ملخص التهديدات", securityOverview:"نظرة أمنية عامة", refreshData:"تحديث البيانات",
@@ -94,18 +110,23 @@ translations.en.browseKev="Browse exploited vulnerabilities";translations.ar.bro
 translations.en.cveIntelNote="CISA KEV indicates known exploitation; severity scoring is a separate assessment and may not be available for every record.";translations.ar.cveIntelNote="إدراج الثغرة في CISA KEV يعني وجود استغلال معروف؛ أما درجة الخطورة فتقييم منفصل وقد لا تتوفر لكل السجلات.";
 function t(key){ return translations[lang][key] || key; }
 function applyLanguage(){
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.dataset.i18n;
-    if(translations[lang][key]) el.innerHTML = translations[lang][key];
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=lang==="ar"?"محمد الصافي | الاستخبارات السيبرانية":"Mohammed Al-Safi | Cyber Intelligence";
+  const description=$("siteDescription");if(description)description.content=t("metaDescription");
+  const localeMeta=$("ogLocale");if(localeMeta)localeMeta.content=lang==="ar"?"ar_IQ":"en_GB";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key=el.dataset.i18n;
+    if(translations[lang][key])el.innerHTML=translations[lang][key];
   });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => el.placeholder = t(el.dataset.i18nPlaceholder));
-  $("langToggle").textContent = lang === "en" ? "عربي" : "English";
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=t(el.dataset.i18nPlaceholder));
+  document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nAria)));
+  $("langToggle").textContent=lang==="en"?"عربي":"English";
+  $("langToggle").setAttribute("aria-label",lang==="en"?"Switch interface language to Arabic":"التبديل إلى واجهة اللغة الإنجليزية");
   renderTable();
 }
 function showToast(message){ const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),3000); }
-function safeDate(s){ if(!s) return "—"; const d=new Date(s+"T00:00:00"); return isNaN(d)?"—":d.toLocaleDateString(lang==="ar"?"ar-IQ":"en-US",{year:"numeric",month:"short",day:"numeric"}); }
+function safeDate(s){ if(!s) return "—"; const d=new Date(s+"T00:00:00"); return isNaN(d)?"—":d.toLocaleDateString(getDisplayLocale(),{year:"numeric",month:"short",day:"numeric"}); }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function renderTable(){
   const query=$("searchInput").value.trim().toLowerCase(), vendor=$("vendorFilter").value, ransomware=$("ransomwareFilter").value;
@@ -126,12 +147,16 @@ function setActiveTab(name){
   const allowed=["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","sources","iraq-watch","methodology"];
   const active=allowed.includes(name)?name:"overview";
   document.querySelectorAll("[data-tab-panel]").forEach(panel=>{
-    panel.classList.toggle("active",panel.dataset.tabPanel===active);
+    const selected=panel.dataset.tabPanel===active;
+    panel.classList.toggle("active",selected);
+    panel.hidden=!selected;
+    panel.setAttribute("aria-hidden",selected?"false":"true");
   });
   document.querySelectorAll(".section-tab").forEach(button=>{
     const selected=button.dataset.tab===active;
     button.classList.toggle("active",selected);
     button.setAttribute("aria-selected",selected?"true":"false");
+    button.tabIndex=selected?0:-1;
   });
   document.querySelectorAll(".sidebar .nav-link").forEach(link=>{
     const selected=link.getAttribute("href")==="#"+active || (active==="overview"&&link.getAttribute("href")==="#overview");
@@ -146,6 +171,20 @@ document.addEventListener("click",event=>{
   const link=event.target.closest(".sidebar .nav-link");
   if(link){event.preventDefault();const target=link.getAttribute("href").slice(1);setActiveTab(target==="overview"?"overview":target);}
 });
+document.querySelector(".section-tabs")?.addEventListener("keydown",event=>{
+  const current=event.target.closest('[role="tab"]');if(!current)return;
+  const tabs=[...document.querySelectorAll(".section-tabs [role='tab']")];
+  const index=tabs.indexOf(current);if(index<0)return;
+  const rtl=document.documentElement.dir==="rtl";
+  let next=index;
+  if(event.key==="Home")next=0;
+  else if(event.key==="End")next=tabs.length-1;
+  else if(event.key==="ArrowRight")next=(index+(rtl?-1:1)+tabs.length)%tabs.length;
+  else if(event.key==="ArrowLeft")next=(index+(rtl?1:-1)+tabs.length)%tabs.length;
+  else return;
+  event.preventDefault();tabs[next].focus();setActiveTab(tabs[next].dataset.tab);
+});
+
 function nvdText(cve, langCode) {
   const descriptions=cve.descriptions||[];
   return descriptions.find(x=>x.lang===langCode)?.value || descriptions.find(x=>x.lang==="en")?.value || t("noDescription");
@@ -206,11 +245,11 @@ async function showCveDetails(id) {
 }
 
 function updateStats(items){
-  const countNode=$("cveIntelCount"); if(countNode) countNode.textContent=items.length.toLocaleString();
-  $("kevCount").textContent=items.length.toLocaleString();
+  const countNode=$("cveIntelCount"); if(countNode) countNode.textContent=items.length.toLocaleString(getDisplayLocale());
+  $("kevCount").textContent=items.length.toLocaleString(getDisplayLocale());
   const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);
-  $("recentCount").textContent=items.filter(x=>new Date(x.dateAdded)>=cutoff).length.toLocaleString();
-  $("criticalCount").textContent=items.filter(x=>x.knownRansomwareCampaignUse==="Known").length.toLocaleString();
+  $("recentCount").textContent=items.filter(x=>new Date(x.dateAdded)>=cutoff).length.toLocaleString(getDisplayLocale());
+  $("criticalCount").textContent=items.filter(x=>x.knownRansomwareCampaignUse==="Known").length.toLocaleString(getDisplayLocale());
   $("sourceCount").textContent="4";
 }
 async function loadKev(){
@@ -247,7 +286,7 @@ async function loadKev(){
     const current=$("vendorFilter").value;
     $("vendorFilter").innerHTML=`<option value="">${t("allVendors")}</option>`+vendors.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
     $("vendorFilter").value=vendors.includes(current)?current:"";
-    $("lastUpdated").textContent=`${t("loaded")}: ${new Date().toLocaleTimeString(lang==="ar"?"ar-IQ":"en-US")}`;
+    $("lastUpdated").textContent=`${t("loaded")}: ${new Date().toLocaleTimeString(getDisplayLocale())}`;
     $("feedStatus").textContent="● Connected";
     $("cisaState").innerHTML=`<i></i><span>${t("cisaConnected")}</span>`;
     renderTable();
@@ -263,7 +302,13 @@ async function loadKev(){
     if(button){button.disabled=false;button.removeAttribute("aria-busy");}
   }
 }
-$("langToggle").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";localStorage.setItem("kgt-lang",lang);applyLanguage();loadGlobalThreats();});
+$("langToggle").addEventListener("click",()=>{
+  lang=lang==="en"?"ar":"en";
+  localStorage.setItem("kgt-lang",lang);
+  const nextUrl=new URL(window.location.href);nextUrl.searchParams.set("lang",lang);
+  history.replaceState(null,"",nextUrl.toString());
+  applyLanguage();loadGlobalThreats();
+});
 $("refreshBtn").addEventListener("click",loadKev);
 $("liveRefreshBtn").addEventListener("click",loadKev);
 $("searchInput").addEventListener("input",renderTable);
@@ -326,7 +371,7 @@ function renderThreatList(){
  rows.sort((a,b)=>threatSortHigh?b.intel.priority-a.intel.priority:a.intel.priority-b.intel.priority);
  if(!rows.length){list.innerHTML='<div class="notice">'+esc(lang==="ar"?"لا توجد تحذيرات تطابق عوامل التصفية.":"No advisories match these filters.")+'</div>';return;}
  list.innerHTML=rows.map(({item,intel})=>{
-  const d=item.published?new Date(item.published):null,date=d&&!isNaN(d)?d.toLocaleString(lang==="ar"?"ar-IQ":"en-US",{dateStyle:"medium"}):"";
+  const d=item.published?new Date(item.published):null,date=d&&!isNaN(d)?d.toLocaleString(getDisplayLocale(),{dateStyle:"medium"}):"";
   const url=/^https:\/\//.test(item.url||"")?item.url:"#";
   const summary=new DOMParser().parseFromString(String(item.summary||""),"text/html").body.textContent.replace(/\s+/g," ").trim().slice(0,320);
   const category=translations[lang][intel.category]||translations[lang].catGeneral;
@@ -349,7 +394,7 @@ async function loadGlobalThreats(checkNew=false){
   const res=await fetch("./data/global-threats.json?ts="+Date.now(),{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
   const payload=await res.json();if(!Array.isArray(payload.items)||!payload.items.length)throw new Error("Empty advisory snapshot");
   globalAdvisoryItems=payload.items.slice(0,30);renderThreatStats(globalAdvisoryItems);renderThreatList();initSourceCoverageMap();
-  state.textContent=lang==="ar"?"متصل":"Connected";updated.textContent=payload.generatedAt?new Date(payload.generatedAt).toLocaleString(lang==="ar"?"ar-IQ":"en-US"):"";
+  state.textContent=lang==="ar"?"متصل":"Connected";updated.textContent=payload.generatedAt?new Date(payload.generatedAt).toLocaleString(getDisplayLocale()):"";
   const ids=globalAdvisoryItems.map(x=>x.url||x.title),previous=JSON.parse(localStorage.getItem("msa-known-advisories")||"null");
   if(previous&&checkNew&&localStorage.getItem("msa-alerts-enabled")==="1"&&"Notification" in window&&Notification.permission==="granted"){
    globalAdvisoryItems.filter(x=>!previous.includes(x.url||x.title)).map(item=>({item,intel:classifyAdvisory(item)})).filter(x=>["critical","high"].includes(x.intel.priorityLevel)).slice(0,3).forEach(({item,intel})=>new Notification(lang==="ar"?"تنبيه تهديد سيبراني جديد":"New cyber threat alert",{body:item.title+" · "+intel.priority+"/100",icon:"./favicon.svg"}));
@@ -367,7 +412,7 @@ function initSourceCoverageMap(){
 }
 function exportIntelReport(){
  const rows=globalAdvisoryItems.map(item=>({item,intel:classifyAdvisory(item)})).sort((a,b)=>b.intel.priority-a.intel.priority).slice(0,15);
- const title=lang==="ar"?"تقرير الاستخبارات السيبرانية":"Cyber Intelligence Report",date=new Date().toLocaleString(lang==="ar"?"ar-IQ":"en-US");
+ const title=lang==="ar"?"تقرير الاستخبارات السيبرانية":"Cyber Intelligence Report",date=new Date().toLocaleString(getDisplayLocale());
  const body=rows.map(({item,intel})=>'<article><h3>'+esc(item.title)+'</h3><p><b>Priority:</b> '+intel.priority+'/100 · '+esc(intel.priorityLevel.toUpperCase())+'</p><p>'+esc(translations[lang][intel.category]||"")+' · CVSS '+(intel.score===null?"—":intel.score.toFixed(1))+'</p><p>'+esc(intel.reasons.join(" · "))+'</p><p>'+esc(String(item.summary||"").slice(0,450))+'</p><p><a href="'+esc(item.url||"#")+'">'+esc(item.url||"")+'</a></p></article>').join("");
  const w=window.open("","_blank");if(!w){showToast(lang==="ar"?"اسمح بالنوافذ المنبثقة لتصدير التقرير":"Allow pop-ups to export the report");return;}
  w.document.write('<!doctype html><html lang="'+(lang==="ar"?"ar":"en")+'" dir="'+(lang==="ar"?"rtl":"ltr")+'"><meta charset="utf-8"><title>'+title+'</title><style>body{font:14px Arial,sans-serif;max-width:900px;margin:35px auto;padding:0 20px;color:#172235;line-height:1.7}h1{color:#123b65}article{border:1px solid #ccd5df;border-radius:8px;padding:14px;margin:14px 0;break-inside:avoid}a{color:#175e9d;overflow-wrap:anywhere}</style><h1>'+title+'</h1><p>Mohammed Al-Safi · Cyber Intelligence</p><p>'+esc(date)+'</p><p>'+esc(lang==="ar"?"فرز آلي أولي لمعلومات عامة، ولا يثبت وقوع اختراق.":"Automated triage of public information; does not establish a breach.")+'</p>'+body+'<script>window.onload=function(){window.print()}<\/script></html>');w.document.close();
@@ -437,7 +482,7 @@ async function loadIraqAdvisories(){
   iraqAdvisoryItems=Array.isArray(payload.items)?payload.items:[];
   renderIraqAdvisories();
   if(state)state.textContent=iraqAdvisoryItems.length?"متصل / Connected":"لا توجد بيانات / No records";
-  if(updated)updated.textContent=payload.generatedAt?new Date(payload.generatedAt).toLocaleString(lang==="ar"?"ar-IQ":"en-US"):"";
+  if(updated)updated.textContent=payload.generatedAt?new Date(payload.generatedAt).toLocaleString(getDisplayLocale()):"";
   if(!iraqAdvisoryItems.length)list.innerHTML='<div class="notice">لم يتم استخراج إشعارات في آخر تحديث. افتح صفحة المركز الرسمية للتحقق يدوياً. / No advisories were parsed in the latest update; check the official source.</div>';
  }catch(error){
   console.warn("Iraq advisories unavailable",error);

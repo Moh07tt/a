@@ -91,3 +91,12 @@ CVE detail views include general remediation guidance derived from NVD severity,
 ## Analyst workspace | مساحة عمل المحلل
 
 The overview includes a browser-local analyst workspace showing saved CVE/threat counts and last successful load times for CISA KEV, CISA advisories, and the NCC Iraq snapshot. A refresh control reloads the public feeds. Status and timestamps are local browser observations and do not guarantee that an upstream publisher has issued new content. This is a static public site and does not provide authenticated accounts or cross-device synchronization; secure accounts require a separate backend and privacy/security configuration.
+
+
+## Global access, localization and accessibility | الوصول العالمي وإمكانية الاستخدام
+
+The public dashboard supports Arabic and English. On a first visit it follows the browser's preferred language when Arabic is requested, and otherwise uses English. Visitors can switch languages; the selected preference is saved locally and represented in the URL with `?lang=ar` or `?lang=en`. Date and number formatting follow the matching browser locale when available.
+
+The interface includes skip navigation, keyboard-operable tabs, visible focus, responsive layouts and reduced-motion support. These are ongoing accessibility improvements, not a claim of independently audited WCAG conformance. See [Accessibility](https://moh07tt.github.io/a/accessibility.html) and [Privacy](https://moh07tt.github.io/a/privacy.html). The public site remains static and free to access; it does not require an account.
+
+Search engines can discover the main page and public policy pages through `robots.txt` and `sitemap.xml`. The supported interface languages are currently Arabic and English; English is the fallback for other browser languages.

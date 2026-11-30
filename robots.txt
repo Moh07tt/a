@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://moh07tt.github.io/a/sitemap.xml

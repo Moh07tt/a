@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=20">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=21">
 </head>
 <body>
   <div class="app-shell">
@@ -118,14 +118,144 @@
           <div class="source-row source-link"><span class="source-logo mitre">A</span><div><b data-i18n="amanName">AMAN – Digital Protection</b><small data-i18n="amanDesc">Iraqi public digital-protection platform</small></div><a class="text-link" href="https://aman.gov.iq/en/about" target="_blank" rel="noopener noreferrer" data-i18n="visit">Visit ↗</a></div>
           <section class="iraq-advisory-module" aria-labelledby="iraqAdvisoryTitle"><div class="iraq-advisory-head"><div><span class="eyebrow">OFFICIAL IRAQ ADVISORIES</span><h3 id="iraqAdvisoryTitle"><span dir="rtl">الإشعارات العراقية المنشورة</span><span dir="ltr">Published Iraqi advisories</span></h3><p>موجز من صفحة الإشعارات الرسمية للمركز الوطني للأمن السيبراني. هذه إشعارات وثغرات وإرشادات منشورة، وليست إثباتاً على وقوع اختراق داخل العراق.</p></div><span class="pill success" id="iraqAdvisoryState">جارٍ التحميل / Loading</span></div><div class="iraq-advisory-tools"><input id="iraqAdvisorySearch" type="search" placeholder="ابحث في الإشعارات / Search advisories" aria-label="Search Iraqi advisories"><select id="iraqAdvisoryFilter" aria-label="Filter Iraqi advisories"><option value="all">الكل / All</option><option value="critical">حرج / Critical</option><option value="high">مرتفع / High</option><option value="cve">يتضمن CVE / Contains CVE</option></select></div><div id="iraqAdvisoryStats" class="iraq-advisory-stats"></div><div id="iraqAdvisoryList" class="iraq-advisory-list"><div class="loading-cell"><span class="spinner"></span> جارٍ تحميل الإشعارات الرسمية…</div></div><div class="iraq-advisory-foot"><span>المصدر: المركز الوطني للأمن السيبراني العراقي</span><a href="https://ncc.gov.iq/advisories.html" target="_blank" rel="noopener noreferrer">فتح المصدر الرسمي ↗</a><span id="iraqAdvisoryUpdated">—</span></div></section><div class="intel-summary-grid"><article class="notice"><b>نطاق التغطية العراقية / Iraq coverage</b><span>مصادر وطنية رسمية وروابط منشورة. لا توجد هنا حوادث مؤكدة ما لم تنشرها جهة موثوقة / Official national resources; no incident is asserted without a trusted publication.</span></article><article class="notice"><b>طريقة المتابعة / Monitoring status</b><span>هذه النسخة توفر روابط المصادر العراقية ولا تستورد موجزاً آلياً منها حالياً / Iraqi sources are linked, not automatically ingested in this version.</span></article></div><div class="notice"><b data-i18n="iraqScopeTitle">Coverage note</b><span data-i18n="iraqScopeText">This section links to official Iraqi resources. It does not yet aggregate or independently verify incidents inside Iraq.</span></div>
         </section></div>
-        <div class="tab-panel" data-tab-panel="methodology"><section id="methodology" class="panel compact-panel" style="margin-top:0">
-          <div class="panel-heading"><div><span class="eyebrow" data-i18n="transparency">TRANSPARENCY</span><h2 data-i18n="methodologyTitle">Sources & methodology</h2><p data-i18n="methodologyDesc">How this public intelligence dashboard handles information.</p></div></div>
-          <div class="lower-grid">
-            <div class="notice"><b data-i18n="connectedData">Connected data</b><span data-i18n="connectedDataDesc">CISA KEV is retrieved from its public JSON feed when the page loads. The dashboard shows the source status and refresh time.</span></div>
-            <div class="notice"><b data-i18n="externalReferences">External references</b><span data-i18n="externalReferencesDesc">NVD, MITRE ATT&CK and Iraqi resources currently open their publishers' websites; they are not imported into this dashboard.</span></div>
-            <div class="notice"><b data-i18n="editorialRule">Editorial rule</b><span data-i18n="editorialRuleDesc">A public advisory is not proof of a local incident. Every future report should include its publisher, publication date and original link.</span></div>
-          </div>
-        </section></div>
+        <div class="tab-panel" data-tab-panel="methodology">
+  <section id="methodology" class="panel compact-panel methodology-page" style="margin-top:0">
+    <div class="methodology-hero">
+      <div>
+        <span class="eyebrow">TRANSPARENCY · GOVERNANCE · DATA QUALITY</span>
+        <h2>المنهجية ومصادر البيانات</h2>
+        <h3>Methodology &amp; data sources</h3>
+        <p>كيف نجمع المعلومات العامة، ونرتب الأولويات، ونوضح حدود ما يمكن استنتاجه منها.</p>
+        <p class="methodology-sub-en">How public information is collected, prioritized and presented — including the limits of what it can prove.</p>
+      </div>
+      <div class="methodology-version"><span>DOCUMENTATION</span><b>v1.0</b><small>Public methodology</small></div>
+    </div>
+
+    <div class="methodology-metrics">
+      <article><span class="methodology-metric-icon">↻</span><b>كل 6 ساعات</b><small>Scheduled source snapshots</small><small>تحديثات مجدولة للمصادر</small></article>
+      <article><span class="methodology-metric-icon">15m</span><b>كل 15 دقيقة</b><small>Browser alert checks</small><small>فحص التنبيهات أثناء فتح الموقع</small></article>
+      <article><span class="methodology-metric-icon">100</span><b>حد أعلى للنقاط</b><small>Heuristic priority score</small><small>مؤشر فرز آلي وليس احتمال اختراق</small></article>
+    </div>
+
+    <section class="methodology-block">
+      <div class="methodology-section-title"><span>01 / DATA PIPELINE</span><h3>مسار البيانات <i>/ Data pipeline</i></h3><p>تُحفظ نسخ من المصادر العامة داخل المستودع، ثم يقرأها الموقع. لا يعتمد عرض اللوحة على كشط المواقع مباشرةً في كل زيارة.</p></div>
+      <div class="methodology-flow">
+        <article><span class="method-step">01</span><b>المصدر الأصلي</b><small>Publisher source</small><p>CISA RSS / CISA KEV / NCC Iraq</p></article>
+        <div class="method-flow-arrow">→</div>
+        <article><span class="method-step">02</span><b>الجلب والتحقق</b><small>Fetch &amp; validate</small><p>GitHub Actions checks the public response and expected JSON structure.</p></article>
+        <div class="method-flow-arrow">→</div>
+        <article><span class="method-step">03</span><b>لقطة بيانات</b><small>JSON snapshot</small><p><code>data/*.json</code> is committed when the source data changes.</p></article>
+        <div class="method-flow-arrow">→</div>
+        <article><span class="method-step">04</span><b>العرض والتحليل</b><small>Dashboard</small><p>Search, filters, source links and heuristic triage.</p></article>
+      </div>
+      <div class="methodology-note"><b>مهم / Important</b><span>نجاح عملية النشر لا يعني أن المصدر نشر معلومات جديدة. كما أن وقت إنشاء اللقطة يختلف عن تاريخ نشر الإشعار الأصلي.</span></div>
+    </section>
+
+    <section class="methodology-block">
+      <div class="methodology-section-title"><span>02 / SOURCE REGISTER</span><h3>سجل المصادر <i>/ Source register</i></h3><p>لكل مصدر وظيفة محددة؛ ولا تُعامل جميع الروابط على أنها موجزات مستوردة.</p></div>
+      <div class="methodology-source-grid">
+        <article class="methodology-source-card">
+          <div class="methodology-source-top"><span class="source-logo cisa">C</span><span class="methodology-source-type">AUTOMATED SNAPSHOT</span></div>
+          <h4> CISA Known Exploited Vulnerabilities</h4>
+          <p>كتالوج الثغرات التي أدرجتها CISA ضمن الثغرات المستغلة المعروفة. يُستخدم لعدّ السجلات ومطابقة معرّفات CVE.</p>
+          <div class="methodology-meta"><span>التحديث / Schedule</span><b>كل 6 ساعات تقريباً</b></div>
+          <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">Official catalog ↗</a>
+        </article>
+        <article class="methodology-source-card">
+          <div class="methodology-source-top"><span class="source-logo cisa">RSS</span><span class="methodology-source-type">AUTOMATED SNAPSHOT</span></div>
+          <h4>CISA Cybersecurity Advisories</h4>
+          <p>عناصر RSS العامة؛ تُحفظ حتى 30 مادة مع العنوان والرابط والملخص وتاريخ النشر، ثم تُستخدم في قائمة التهديدات.</p>
+          <div class="methodology-meta"><span>التحديث / Schedule</span><b>كل 6 ساعات تقريباً</b></div>
+          <a href="https://www.cisa.gov/cybersecurity-advisories/all.xml" target="_blank" rel="noopener noreferrer">Official RSS feed ↗</a>
+        </article>
+        <article class="methodology-source-card">
+          <div class="methodology-source-top"><span class="source-logo nvd">IQ</span><span class="methodology-source-type">CURATED SNAPSHOT</span></div>
+          <h4>المركز الوطني للأمن السيبراني العراقي / NCC Iraq</h4>
+          <p>لقطة دورية لعناوين الإشعارات المنشورة وتواريخها وروابطها الرسمية عندما تكون متاحة. مؤشرات الأولوية المستخرجة من العنوان ليست تصنيفاً رسمياً من المركز.</p>
+          <div class="methodology-meta"><span>التحديث / Schedule</span><b>كل 6 ساعات تقريباً</b></div>
+          <a href="https://ncc.gov.iq/advisories.html" target="_blank" rel="noopener noreferrer">Official advisories ↗</a>
+        </article>
+        <article class="methodology-source-card method-reference">
+          <div class="methodology-source-top"><span class="source-logo nvd">N</span><span class="methodology-source-type">ON-DEMAND REFERENCE</span></div>
+          <h4>NIST National Vulnerability Database</h4>
+          <p>عند فتح سجل CVE، يطلب الموقع تفاصيل فنية مثل الوصف ودرجات CVSS والمراجع عند توفرها. ليست هذه البيانات جزءاً من موجز CISA RSS.</p>
+          <a href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">NVD ↗</a>
+        </article>
+        <article class="methodology-source-card method-reference">
+          <div class="methodology-source-top"><span class="source-logo mitre">M</span><span class="methodology-source-type">REFERENCE DIRECTORY</span></div>
+          <h4>MITRE ATT&amp;CK</h4>
+          <p>مرجع خارجي لفهم تكتيكات وتقنيات الخصوم. الرابط متاح للزائر؛ لا تدّعي اللوحة أنها تستورد بيانات ATT&amp;CK أو تنسب هجوماً إلى جهة.</p>
+          <a href="https://attack.mitre.org/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="methodology-block">
+      <div class="methodology-section-title"><span>03 / PRIORITY ENGINE</span><h3>محرك ترتيب الأولويات <i>/ Priority scoring</i></h3><p>هذا المؤشر قاعدة فرز قابلة للتفسير مبنية على نص التحذير والحقول المتاحة؛ وليس نموذجاً إحصائياً تم التحقق من دقته.</p></div>
+      <div class="methodology-score-layout">
+        <div class="methodology-score-table-wrap">
+          <table class="methodology-score-table">
+            <thead><tr><th>الإشارة / Signal</th><th>النقاط / Points</th><th>قاعدة الاحتساب / Rule</th></tr></thead>
+            <tbody>
+              <tr><td>نقطة بداية / Base score</td><td><b>+20</b></td><td>لكل تحذير قبل إضافة الإشارات.</td></tr>
+              <tr><td>مطابقة CISA KEV</td><td><b>+25</b></td><td>استخراج CVE من العنوان والملخص ومطابقته مع كتالوج KEV المحمّل.</td></tr>
+              <tr><td>إشارة برمجيات فدية / Ransomware</td><td><b>+20</b></td><td>حقل KEV يساوي Known أو ظهور كلمات مرتبطة بالفدية في النص.</td></tr>
+              <tr><td>بنية تحتية حيوية / Infrastructure</td><td><b>+15</b></td><td>مطابقة كلمات مثل ICS وSCADA والطاقة والمياه والتصنيع الحيوي.</td></tr>
+              <tr><td>درجة CVSS الظاهرة في النص</td><td><b>+2 إلى +20</b></td><td>9.0 فأعلى: +20 · 7.0–8.9: +14 · 4.0–6.9: +7 · أقل من 4.0: +2.</td></tr>
+              <tr><td>حداثة التحذير / Recency</td><td><b>+10</b></td><td>إذا كان تاريخ النشر خلال آخر 7 أيام.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <aside class="methodology-thresholds">
+          <h4>مستويات العرض / Priority bands</h4>
+          <div class="method-band"><span class="priority-critical">CRITICAL</span><b>75–100</b></div>
+          <div class="method-band"><span class="priority-high">HIGH</span><b>55–74</b></div>
+          <div class="method-band"><span class="priority-medium">MEDIUM</span><b>35–54</b></div>
+          <div class="method-band"><span class="priority-low">LOW</span><b>0–34</b></div>
+          <p>تُجمع النقاط ثم يُقيد الناتج بحد أقصى 100.</p>
+        </aside>
+      </div>
+      <div class="methodology-note"><b>حدود الاحتساب / Scoring caveat</b><span>درجة CVSS التي تدخل هذا المؤشر تُلتقط من نص التحذير إذا ظهرت فيه؛ أما بيانات NVD الفنية فتُجلب عند فتح CVE. غياب CVSS لا يعني أن الثغرة آمنة، ومطابقة KEV لا تحدد مدى تعرض نظام بعينه.</span></div>
+    </section>
+
+    <section class="methodology-block">
+      <div class="methodology-section-title"><span>04 / IRAQ ADVISORY TRIAGE</span><h3>فرز الإشعارات العراقية <i>/ Iraq advisory labels</i></h3><p>المستويات المعروضة في قسم العراق هي تصنيف آلي أولي من عنوان الإشعار، وليست درجة رسمية منشورة من NCC.</p></div>
+      <div class="methodology-iraq-grid">
+        <article><span class="priority-critical">CRITICAL / حرج</span><p>عند وجود كلمات مثل «حرج»، Critical، «استغلال نشط» أو Actively exploited.</p></article>
+        <article><span class="priority-high">HIGH / مرتفع</span><p>عند وجود كلمات مثل «مرتفع»، High، تنفيذ تعليمات برمجية عن بُعد أو تجاوز المصادقة، إضافةً إلى إشارات المستوى الحرج.</p></article>
+        <article><span class="priority-low">ADVISORY / إشعار</span><p>عندما لا يطابق العنوان قواعد الكلمات السابقة. لا يعني ذلك انخفاض الخطورة الفنية.</p></article>
+      </div>
+    </section>
+
+    <section class="methodology-block">
+      <div class="methodology-section-title"><span>05 / ALERTS &amp; LOCAL DATA</span><h3>التنبيهات والبيانات المحلية <i>/ Alerts &amp; local storage</i></h3></div>
+      <div class="methodology-detail-grid">
+        <article><h4>تنبيهات المتصفح / Browser alerts</h4><p>عند منح الإذن وتفعيل التنبيهات، يعيد الموقع فحص لقطة CISA كل 15 دقيقة أثناء بقاء الصفحة مفتوحة، ويعرض الإشعارات الجديدة ذات الأولوية High أو Critical. لا توجد إشعارات دفع عندما تكون الصفحة مغلقة.</p></article>
+        <article><h4>العناصر المحفوظة / Saved intelligence</h4><p>تُحفظ عناصر CVE والتحذيرات وقائمة IOC في localStorage على المتصفح الحالي فقط. لا يوجد حساب مستخدم أو مزامنة بين الأجهزة.</p></article>
+        <article><h4>مختبر IOC / IOC lookup lab</h4><p>يتحقق محلياً من صيغة IPv4 والنطاقات وروابط HTTP(S)، ثم يفتح خدمات سمعة خارجية. لا يفحص الهدف بنفسه ولا يرسل المؤشر إلى خادم المشروع.</p></article>
+        <article><h4>الخريطة / Source coverage map</h4><p>المواقع الجغرافية تمثل نطاق الجهات ومصادر البيانات فقط؛ لا تمثل موقع هجوم أو ضحية أو بنية مستهدفة.</p></article>
+      </div>
+    </section>
+
+    <section class="methodology-block methodology-final">
+      <div class="methodology-section-title"><span>06 / SCOPE &amp; RESPONSIBLE USE</span><h3>النطاق والاستخدام المسؤول <i>/ Scope &amp; responsible use</i></h3></div>
+      <div class="methodology-limits">
+        <ul>
+          <li>المنصة تعرض معلومات منشورة للعامة؛ وليست نظام كشف اختراق أو مراقبة شبكات لحظية.</li>
+          <li>الإشعار الأمني لا يثبت اختراق مؤسسة أو دولة، ووجود CVE في KEV لا يثبت أن أصول الزائر متأثرة.</li>
+          <li>ترتيب الأولوية لا يقيس احتمال الاختراق ولا يستبدل تقييم المخاطر أو إرشادات الشركة المصنّعة.</li>
+          <li>لا تنفذ المنصة استغلالاً أو مسحاً للأهداف، ولا تنسب الهجمات إلى جهات دون أدلة مستقلة.</li>
+          <li>قد تتأخر اللقطات أو تفشل عملية جمع مصدر؛ راجع تاريخ النشر والرابط الأصلي قبل اتخاذ قرار.</li>
+        </ul>
+      </div>
+      <div class="methodology-footer">
+        <b>قاعدة النشر / Publication rule</b>
+        <p>يجب أن يحتفظ كل سجل بجهة النشر، وتاريخ المصدر، والرابط الأصلي. تُعرض المؤشرات الآلية بوصفها مؤشرات فرز، لا كحقائق مؤكدة.</p>
+        <span>Mohammed Al-Safi · Cyber Intelligence · Public methodology</span>
+      </div>
+    </section>
+  </section>
+</div>
         <div class="tab-panel" data-tab-panel="global-threats"><section class="panel compact-panel intelligence-panel"><div class="panel-heading"><div><span class="eyebrow" data-i18n="globalThreatEyebrow">GLOBAL THREAT INTELLIGENCE</span><h2 data-i18n="globalThreatTitle">Global threat briefings</h2><p data-i18n="globalThreatDesc">Recent public advisories from trusted cybersecurity publishers.</p></div><span class="pill success" id="threatFeedState" data-i18n="feedConnecting">Connecting</span></div><div class="intel-control-bar"><label class="search-box"><span>⌕</span><input id="threatSearch" type="search" placeholder="ابحث في التحذيرات / Search advisories"></label><select id="threatTypeFilter"><option value="all">كل الأنواع / All types</option><option value="infra">بنية تحتية / Infrastructure</option><option value="kev">استغلال معروف / Known exploited</option><option value="ransomware">فدية / Ransomware</option><option value="critical">أولوية حرجة / Critical priority</option></select><button id="threatSortBtn" class="outline-button" type="button">الأولوية الأعلى / Highest priority</button></div><div class="intel-action-row"><button id="threatNotifyBtn" class="outline-button" type="button">تفعيل التنبيهات / Enable alerts</button><button id="threatReportBtn" class="outline-button" type="button">تصدير تقرير PDF / Export PDF</button></div><div id="globalThreatStats" class="intel-stats-grid"></div><div class="source-map-wrap"><div class="map-heading"><b>خريطة نطاق المصادر / Source coverage map</b><small>المواقع تمثل نطاق المصادر فقط، وليست مواقع هجمات أو ضحايا / Source geography only — not attack or victim locations.</small></div><div id="sourceCoverageMap" role="img" aria-label="Source coverage map"></div></div><div id="globalThreatList" class="intel-feed-list"><div class="loading-cell"><span class="spinner"></span></div></div><div class="panel-footer"><span data-i18n="globalThreatSource">Source: CISA Cybersecurity Advisories RSS feed.</span><span id="threatFeedUpdated">—</span></div><div class="notice"><b data-i18n="intelCautionTitle">Verification note</b><span data-i18n="intelCautionText">Publisher advisories are not evidence that a specific organization or country has been compromised.</span></div></section></div>
 <div class="tab-panel" data-tab-panel="ioc-lab"><section class="panel compact-panel intelligence-panel"><div class="panel-heading"><div><span class="eyebrow">PASSIVE THREAT LOOKUP</span><h2><span dir="rtl">مختبر مؤشرات الاختراق</span><span dir="ltr">IOC Lookup Lab</span></h2><p>افحص سمعة عنوان IP أو نطاق أو رابط عبر خدمات عامة خارجية. لا يجري الموقع فحصاً مباشراً ولا يرسل بياناتك إلى خادمنا.</p></div><span class="pill success">Passive lookup</span></div><div class="ioc-form"><label class="search-box"><span>⌕</span><input id="iocInput" type="text" placeholder="IP أو Domain أو URL — example.com"></label><button id="iocLookupBtn" class="outline-button" type="button">تحليل وفتح المصادر / Look up</button></div><div id="iocResult" class="notice"><b>طريقة الاستخدام / How it works</b><span>أدخل عنوان IP أو نطاقاً أو رابطاً. ستُفتح صفحات السمعة لدى VirusTotal وURLhaus وAbuseIPDB أو urlscan حسب نوع المؤشر.</span></div><div class="ioc-watch-head"><div><b>قائمة المتابعة المحلية / Local watchlist</b><small>تُحفظ على هذا المتصفح فقط ولا تحتاج إلى حساب.</small></div><button id="iocClearBtn" class="outline-button" type="button">مسح القائمة / Clear</button></div><div id="iocWatchlist" class="ioc-watchlist"></div><p class="intel-small-note">تنبيه: نتائج الخدمات الخارجية قد تختلف أو تتأخر، وعدم وجود نتيجة لا يعني أن المؤشر آمن. لا تضع روابط خاصة أو تحتوي رموز دخول أو بيانات شخصية.</p></section></div><div class="tab-panel" data-tab-panel="cve-intelligence"><section class="panel compact-panel intelligence-panel"><div class="panel-heading"><div><span class="eyebrow" data-i18n="cveIntelEyebrow">CVE INTELLIGENCE</span><h2 data-i18n="cveIntelTitle">Vulnerability intelligence</h2><p data-i18n="cveIntelDesc">Search the CISA exploited-vulnerability catalog and open technical records.</p></div><span class="pill success" data-i18n="publicCatalog">Public catalog</span></div><div class="cve-lookup"><label class="search-box"><span>⌕</span><input id="cveQuickSearch" type="search" placeholder="Enter a CVE ID, e.g. CVE-2024-3400" data-i18n-placeholder="cveQuickPlaceholder"></label><button id="cveQuickOpen" class="outline-button" type="button" data-i18n="lookupCve">Look up CVE</button></div><div class="intel-summary-grid"><article class="notice"><b data-i18n="kevCatalogCount">KEV records loaded</b><span id="cveIntelCount">—</span></article><article class="notice"><b data-i18n="nvdEnrichment">Technical enrichment</b><span data-i18n="nvdEnrichmentText">NVD CVSS scores, descriptions and references load when a CVE record is opened.</span></article></div><button id="openKevTab" class="outline-button" type="button" data-i18n="browseKev">Browse exploited vulnerabilities</button><p class="intel-small-note" data-i18n="cveIntelNote">CISA KEV indicates known exploitation; severity scoring is a separate assessment.</p></section></div><div class="panel visitor-panel"><div><span class="eyebrow" data-i18n="siteVisitors">SITE VISITORS</span><p data-i18n="visitorCounterDescription">Total visits to this platform</p></div>
         <div class="mobile-social-links"><a href="https://www.instagram.com/3i3_tt/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/share/19VBGgcsnj/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://t.me/QI19QI" target="_blank" rel="noopener noreferrer">Telegram</a></div>

@@ -108,6 +108,86 @@ translations.en.nvdEnrichment="Technical enrichment";translations.ar.nvdEnrichme
 translations.en.nvdEnrichmentText="NVD CVSS scores, descriptions and references load when a CVE record is opened.";translations.ar.nvdEnrichmentText="تُحمّل درجات CVSS والأوصاف والمراجع من NVD عند فتح سجل الثغرة.";
 translations.en.browseKev="Browse exploited vulnerabilities";translations.ar.browseKev="استعراض الثغرات المستغلة";
 translations.en.cveIntelNote="CISA KEV indicates known exploitation; severity scoring is a separate assessment and may not be available for every record.";translations.ar.cveIntelNote="إدراج الثغرة في CISA KEV يعني وجود استغلال معروف؛ أما درجة الخطورة فتقييم منفصل وقد لا تتوفر لكل السجلات.";
+
+translations.en.securityTools="Security tools";translations.ar.securityTools="أدوات الفحص الأمني";
+function setSecurityResult(id,title,message,kind="notice"){
+ const el=$(id);if(!el)return;
+ el.className=kind;el.replaceChildren();
+ const b=document.createElement("b");b.textContent=title;
+ const span=document.createElement("span");span.textContent=message;
+ el.append(b,span);
+}
+async function checkEmailExposure(){
+ const input=$("breachEmailInput"),btn=$("breachEmailBtn");
+ const email=(input?.value||"").trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setSecurityResult("breachEmailResult","بريد غير صالح / Invalid email","أدخل عنوان بريد إلكتروني صحيحاً.");return;}
+ btn.disabled=true;btn.textContent="جارٍ الفحص… / Checking…";
+ setSecurityResult("breachEmailResult","جارٍ الفحص / Checking","يتم الاستعلام من خدمة XposedOrNot العامة…");
+ try{
+  const response=await fetch("https://api.xposedornot.com/v1/check-email/"+encodeURIComponent(email),{headers:{Accept:"application/json"}});
+  if(response.status===404){setSecurityResult("breachEmailResult","لم يُعثر على تسريب / No breach found","لم تُظهر قاعدة البيانات تسريبات معروفة لهذا البريد. هذا لا يضمن عدم وجود تسريب.");return;}
+  if(response.status===429)throw new Error("تم بلوغ الحد المجاني للطلبات. حاول لاحقاً.");
+  if(!response.ok)throw new Error("تعذر إكمال الفحص (HTTP "+response.status+").");
+  const data=await response.json();
+  const raw=data.breaches||data.Breaches||[];
+  const names=[...new Set((Array.isArray(raw)?raw.flat(Infinity):[]).filter(x=>typeof x==="string"&&x.length<100))];
+  if(names.length){
+   const el=$("breachEmailResult");el.className="notice security-result-warning";el.replaceChildren();
+   const b=document.createElement("b");b.textContent="عُثر على ظهور في تسريبات / Exposure found";
+   const p=document.createElement("span");p.textContent="مصادر التسريب المعروفة: "+names.join("، ");
+   const note=document.createElement("span");note.textContent="غيّر كلمة المرور المتأثرة فوراً، ولا تعِد استخدامها في مواقع أخرى، وفعّل المصادقة متعددة العوامل.";
+   el.append(b,p,note);
+  }else setSecurityResult("breachEmailResult","لم يُعثر على تسريب / No known breach","لم تُظهر قاعدة البيانات تسريبات معروفة لهذا البريد. النتيجة ليست ضماناً للأمان.");
+ }catch(error){setSecurityResult("breachEmailResult","تعذر الفحص / Check unavailable",error.message||"تحقق من الاتصال وحاول لاحقاً.");}
+ finally{btn.disabled=false;btn.textContent="فحص البريد / Check email";}
+}
+async function checkPasswordExposure(){
+ const input=$("breachPasswordInput"),btn=$("breachPasswordBtn"),password=input?.value||"";
+ if(!password){setSecurityResult("breachPasswordResult","أدخل كلمة المرور / Enter password","اكتب كلمة المرور التي تريد التحقق منها.");return;}
+ if(!window.crypto?.subtle){setSecurityResult("breachPasswordResult","المتصفح لا يدعم الفحص الآمن","جرّب متصفحاً حديثاً يدعم Web Crypto.");return;}
+ btn.disabled=true;btn.textContent="جارٍ الفحص… / Checking…";
+ setSecurityResult("breachPasswordResult","جارٍ الفحص الآمن","تُحسب البصمة داخل المتصفح…");
+ try{
+  const bytes=new TextEncoder().encode(password);
+  const digest=await crypto.subtle.digest("SHA-1",bytes);
+  const hex=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,"0")).join("").toUpperCase();
+  const prefix=hex.slice(0,5),suffix=hex.slice(5);
+  const response=await fetch("https://api.pwnedpasswords.com/range/"+prefix,{headers:{"Add-Padding":"true"}});
+  if(!response.ok)throw new Error("تعذر الاتصال بخدمة Pwned Passwords.");
+  const body=await response.text();
+  let count=0;
+  for(const line of body.split(/\r?\n/)){const [hash,n]=line.trim().split(":");if(hash===suffix){count=Number(n)||0;break;}}
+  input.value="";
+  if(count>0)setSecurityResult("breachPasswordResult","كلمة المرور ظهرت في تسريبات / Password exposed","عُثر على هذه البصمة "+count.toLocaleString()+" مرة. غيّر كلمة المرور فوراً ولا تستخدمها مجدداً.","notice security-result-warning");
+  else setSecurityResult("breachPasswordResult","لم يُعثر عليها في قاعدة البيانات / No match","لم تُعثر البصمة في قاعدة بيانات Pwned Passwords الحالية. هذا لا يثبت أنها آمنة.");
+ }catch(error){setSecurityResult("breachPasswordResult","تعذر الفحص / Check unavailable",error.message||"حاول لاحقاً.");}
+ finally{input.value="";btn.disabled=false;btn.textContent="فحص آمن / Check safely";}
+}
+function checkUrlReputation(){
+ const input=$("securityUrlInput"),value=(input?.value||"").trim();
+ let url;
+ try{url=new URL(value);if(!["http:","https:"].includes(url.protocol)||url.username||url.password)throw new Error();}
+ catch{setSecurityResult("securityUrlResult","رابط غير صالح / Invalid URL","أدخل رابطاً كاملاً يبدأ بـ https:// أو http://، دون بيانات دخول.");return;}
+ const clean=url.href;
+ const links=[
+  ["VirusTotal","https://www.virustotal.com/gui/home/url"],
+  ["urlscan.io","https://urlscan.io/search/#"+encodeURIComponent(clean)],
+  ["Google Safe Browsing","https://transparencyreport.google.com/safe-browsing/search?url="+encodeURIComponent(clean)]
+ ];
+ const el=$("securityUrlResult");el.className="notice";el.replaceChildren();
+ const b=document.createElement("b");b.textContent="روابط فحص السمعة / Reputation sources";
+ const span=document.createElement("span");span.textContent="تم التحقق من صيغة الرابط فقط. اختر خدمة لبحث السمعة؛ لم يُنفّذ فحص مباشر ولم نفتح الرابط نفسه.";
+ const wrap=document.createElement("div");wrap.className="ioc-provider-links";
+ for(const [name,href] of links){const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=name+" ↗";wrap.append(a);}
+ el.append(b,span,wrap);
+}
+$("breachEmailBtn")?.addEventListener("click",checkEmailExposure);
+$("breachEmailInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")checkEmailExposure();});
+$("breachPasswordBtn")?.addEventListener("click",checkPasswordExposure);
+$("breachPasswordInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")checkPasswordExposure();});
+$("securityUrlBtn")?.addEventListener("click",checkUrlReputation);
+$("securityUrlInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")checkUrlReputation();});
+
 function t(key){ return translations[lang][key] || key; }
 function applyLanguage(){
   document.documentElement.lang=lang;
@@ -144,7 +224,7 @@ function renderTable(){
 }
 
 function setActiveTab(name){
-  const allowed=["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","sources","iraq-watch","methodology"];
+  const allowed=["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","security-tools","sources","iraq-watch","methodology"];
   const active=allowed.includes(name)?name:"overview";
   document.querySelectorAll("[data-tab-panel]").forEach(panel=>{
     const selected=panel.dataset.tabPanel===active;
@@ -541,5 +621,5 @@ applyLanguage();
 loadGlobalThreats();
 loadIraqAdvisories();
 const initialTab=location.hash.slice(1);
-setActiveTab(["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","sources","iraq-watch","methodology"].includes(initialTab)?initialTab:"overview");
+setActiveTab(["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","security-tools","sources","iraq-watch","methodology"].includes(initialTab)?initialTab:"overview");
 loadKev();

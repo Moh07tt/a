@@ -324,3 +324,18 @@ button,select{min-height:36px}
 .policy-card a{color:#8fc4ff;text-decoration:underline;text-underline-offset:3px}
 .standalone-foot{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;color:#778da8;font-size:10px}
 @media(max-width:760px){.policy-grid{grid-template-columns:1fr}.standalone-page{padding:18px 12px}}
+
+
+/* Security checkup tools */
+.security-tool-card{margin:14px 0;padding:15px;border:1px solid #263d55;border-radius:10px;background:linear-gradient(145deg,#101f31,#0b1726)}
+.security-tool-title{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.security-tool-title>div{min-width:0}
+.security-tool-title b,.security-tool-title small{display:block}
+.security-tool-title b{font-size:12px;line-height:1.7;color:#e6eef9}
+.security-tool-title small{font-size:9px;line-height:1.7;color:#91a6bf;margin-top:3px}
+.security-tool-card .ioc-form{margin:10px 0}
+.security-tool-card .notice{margin-top:9px}
+.security-result-warning{border-color:#80532d!important;background:#241c19!important}
+.security-tool-card button:disabled{opacity:.6;cursor:wait}
+.security-tool-card .ioc-provider-links{margin-top:9px}
+@media(max-width:720px){.security-tool-card{padding:12px}.security-tool-title b{font-size:11px}.security-tool-title small{font-size:9px}}

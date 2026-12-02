@@ -339,3 +339,11 @@ button,select{min-height:36px}
 .security-tool-card button:disabled{opacity:.6;cursor:wait}
 .security-tool-card .ioc-provider-links{margin-top:9px}
 @media(max-width:720px){.security-tool-card{padding:12px}.security-tool-title b{font-size:11px}.security-tool-title small{font-size:9px}}
+
+
+/* Prioritize practical visitor-facing security tools */
+.security-priority-tab{color:#a9d6ff!important;border-color:#315b80!important;background:linear-gradient(135deg,#142f4b,#10243a)!important;font-weight:800!important}
+.security-priority-link{color:#a9d6ff!important;background:#122b43;border:1px solid #315474;border-radius:7px}
+.security-priority-link>span:first-child{color:#79c5ff}
+.hero-tools-button{margin-top:13px;border-color:#3b78a8;color:#b7dcff;background:#10263c}
+.hero-tools-button:hover{background:#173b5c;border-color:#68b8ff}

@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=24">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=25">
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
@@ -35,6 +35,7 @@
       <div class="side-label" data-i18n="workspace">WORKSPACE</div>
       <nav aria-label="Main navigation" data-i18n-aria="mainNavigation">
         <a class="nav-link active" href="#overview"><span>◫</span><span data-i18n="overview">Overview</span></a>
+        <a class="nav-link security-priority-link" href="#security-tools"><span>🛡</span><span>أدوات الفحص / Security Tools</span></a>
         <a class="nav-link" href="#vulnerabilities"><span>⌘</span><span data-i18n="vulnerabilities">Vulnerabilities</span></a>
         <a class="nav-link" href="#alerts"><span>⚑</span><span data-i18n="alerts">Security alerts</span></a>
         <a class="nav-link" href="#sources"><span>◎</span><span data-i18n="sources">Intelligence sources</span></a>
@@ -66,10 +67,10 @@
       <section id="overview" class="page-content">
         <nav class="section-tabs" role="tablist" aria-label="Dashboard sections" data-i18n-aria="sectionNavigation">
           <button class="section-tab active" type="button" data-tab="overview" data-i18n="overview" id="tab-overview" role="tab" aria-controls="panel-overview" aria-selected="true" tabindex="0">Overview</button>
+          <button class="section-tab security-priority-tab" type="button" data-tab="security-tools" id="tab-security-tools" role="tab" aria-controls="panel-security-tools" aria-selected="false" tabindex="-1">🛡 أدوات الفحص / Security Tools</button>
           <button class="section-tab" type="button" data-tab="vulnerabilities" data-i18n="vulnerabilities" id="tab-vulnerabilities" role="tab" aria-controls="panel-vulnerabilities" aria-selected="false" tabindex="-1">Vulnerabilities</button>
           <button class="section-tab" type="button" data-tab="alerts" data-i18n="alerts" id="tab-alerts" role="tab" aria-controls="panel-alerts" aria-selected="false" tabindex="-1">Security alerts</button>
 <button class="section-tab" type="button" data-tab="global-threats" data-i18n="globalThreats" id="tab-global-threats" role="tab" aria-controls="panel-global-threats" aria-selected="false" tabindex="-1">Global Threats</button><button class="section-tab" type="button" data-tab="cve-intelligence" data-i18n="cveIntelligence" id="tab-cve-intelligence" role="tab" aria-controls="panel-cve-intelligence" aria-selected="false" tabindex="-1">CVE Intelligence</button><button class="section-tab" type="button" data-tab="ioc-lab" id="tab-ioc-lab" role="tab" aria-controls="panel-ioc-lab" aria-selected="false" tabindex="-1">مختبر المؤشرات / IOC Lab</button>
-          <button class="section-tab" type="button" data-tab="security-tools" id="tab-security-tools" role="tab" aria-controls="panel-security-tools" aria-selected="false" tabindex="-1">أدوات الفحص / Security Tools</button>
           <button class="section-tab" type="button" data-tab="sources" data-i18n="sources" id="tab-sources" role="tab" aria-controls="panel-sources" aria-selected="false" tabindex="-1">Intelligence sources</button>
           <button class="section-tab" type="button" data-tab="iraq-watch" data-i18n="iraqWatch" id="tab-iraq-watch" role="tab" aria-controls="panel-iraq-watch" aria-selected="false" tabindex="-1">Iraq Cyber Watch</button>
           <button class="section-tab" type="button" data-tab="methodology" data-i18n="methodology" id="tab-methodology" role="tab" aria-controls="panel-methodology" aria-selected="false" tabindex="-1">Methodology</button>
@@ -81,6 +82,7 @@
             <h1 data-i18n="dashboardTitle">Cyber threat intelligence,<br>in one place.</h1>
             <p data-i18n="dashboardSubtitle">Monitor exploited vulnerabilities and security advisories from trusted public sources.</p>
             <div class="hero-meta"><span>● <span data-i18n="publicIntel">PUBLIC INTELLIGENCE</span></span><span>·</span><span id="lastUpdated" data-i18n="waitingForData">Waiting for data…</span></div>
+            <button class="outline-button hero-tools-button" type="button" data-tab="security-tools">🛡 ابدأ بفحص أمني / Open Security Tools</button>
           </div>
           <div class="hero-orbit" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core"><span> MS </span><small>INTEL</small></div><i class="orbit-node node-a"></i><i class="orbit-node node-b"></i><i class="orbit-node node-c"></i></div>
         </div>

@@ -110,6 +110,20 @@ translations.en.browseKev="Browse exploited vulnerabilities";translations.ar.bro
 translations.en.cveIntelNote="CISA KEV indicates known exploitation; severity scoring is a separate assessment and may not be available for every record.";translations.ar.cveIntelNote="إدراج الثغرة في CISA KEV يعني وجود استغلال معروف؛ أما درجة الخطورة فتقييم منفصل وقد لا تتوفر لكل السجلات.";
 
 translations.en.securityTools="Security tools";translations.ar.securityTools="أدوات الفحص الأمني";
+translations.en.securityEmailTitle="Email breach check";translations.ar.securityEmailTitle="فحص تسريبات البريد الإلكتروني";
+translations.en.securityEmailDesc="Check whether this address appears in known public breach records. The address is sent to XposedOrNot.";translations.ar.securityEmailDesc="تحقق مما إذا كان هذا البريد ظهر في سجلات تسريب عامة معروفة. يُرسل العنوان إلى خدمة XposedOrNot.";
+translations.en.securityPasswordTitle="Password exposure check";translations.ar.securityPasswordTitle="فحص ظهور كلمة المرور";
+translations.en.securityPasswordDesc="SHA-1 is calculated in your browser. Only the first five hash characters are sent to Pwned Passwords.";translations.ar.securityPasswordDesc="تُحسب بصمة SHA-1 داخل المتصفح. يُرسل أول خمسة أحرف من البصمة فقط إلى Pwned Passwords.";
+translations.en.securityUrlTitle="URL reputation lookup";translations.ar.securityUrlTitle="التحقق من سمعة الرابط";
+translations.en.securityUrlDesc="Validate a URL and search trusted public reputation services. The target URL is not opened by this tool.";translations.ar.securityUrlDesc="تحقق من صيغة الرابط وابحث عنه في خدمات السمعة العامة. هذه الأداة لا تفتح الرابط المستهدف.";
+translations.en.securityEmailPrivacy="Privacy: the email address is sent to XposedOrNot for lookup. Only check an address you are authorized to use. The free endpoint has shared rate limits.";translations.ar.securityEmailPrivacy="الخصوصية: يُرسل البريد إلى XposedOrNot للاستعلام. افحص فقط عنواناً لديك صلاحية استخدامه. توجد حدود طلبات مشتركة للخدمة المجانية.";
+translations.en.securityPasswordPrivacy="Your password stays in this browser. Only a five-character SHA-1 prefix is sent; the remaining comparison happens locally.";translations.ar.securityPasswordPrivacy="تبقى كلمة المرور داخل متصفحك. يُرسل أول خمسة أحرف من بصمة SHA-1 فقط، وتتم المقارنة المتبقية محلياً.";
+translations.en.securityUrlPrivacy="Only the URL format is checked here. Choose an external service below to search its reputation; no direct verdict is generated.";translations.ar.securityUrlPrivacy="يتم التحقق من صيغة الرابط فقط هنا. اختر خدمة خارجية للبحث عن سمعته؛ لا تصدر هذه الأداة حكماً مباشراً.";
+translations.en.securityLimitNote="Results depend on third-party databases and may be incomplete. A clean result does not prove safety.";translations.ar.securityLimitNote="تعتمد النتائج على قواعد بيانات خارجية وقد تكون غير مكتملة. النتيجة النظيفة لا تثبت أن العنصر آمن.";
+translations.en.checking="Checking…";translations.ar.checking="جارٍ الفحص…";
+translations.en.checkEmail="Check email";translations.ar.checkEmail="فحص البريد";
+translations.en.checkSafely="Check safely";translations.ar.checkSafely="فحص آمن";
+translations.en.checkUrl="Check URL";translations.ar.checkUrl="تحقق من الرابط";
 function setSecurityResult(id,title,message,kind="notice"){
  const el=$(id);if(!el)return;
  el.className=kind;el.replaceChildren();
@@ -121,7 +135,7 @@ async function checkEmailExposure(){
  const input=$("breachEmailInput"),btn=$("breachEmailBtn");
  const email=(input?.value||"").trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setSecurityResult("breachEmailResult","بريد غير صالح / Invalid email","أدخل عنوان بريد إلكتروني صحيحاً.");return;}
- btn.disabled=true;btn.textContent="جارٍ الفحص… / Checking…";
+ btn.disabled=true;btn.textContent=t("checking");
  setSecurityResult("breachEmailResult","جارٍ الفحص / Checking","يتم الاستعلام من خدمة XposedOrNot العامة…");
  try{
   const response=await fetch("https://api.xposedornot.com/v1/check-email/"+encodeURIComponent(email),{headers:{Accept:"application/json"}});
@@ -139,13 +153,13 @@ async function checkEmailExposure(){
    el.append(b,p,note);
   }else setSecurityResult("breachEmailResult","لم يُعثر على تسريب / No known breach","لم تُظهر قاعدة البيانات تسريبات معروفة لهذا البريد. النتيجة ليست ضماناً للأمان.");
  }catch(error){setSecurityResult("breachEmailResult","تعذر الفحص / Check unavailable",error.message||"تحقق من الاتصال وحاول لاحقاً.");}
- finally{btn.disabled=false;btn.textContent="فحص البريد / Check email";}
+ finally{btn.disabled=false;btn.textContent=t("checkEmail");}
 }
 async function checkPasswordExposure(){
  const input=$("breachPasswordInput"),btn=$("breachPasswordBtn"),password=input?.value||"";
  if(!password){setSecurityResult("breachPasswordResult","أدخل كلمة المرور / Enter password","اكتب كلمة المرور التي تريد التحقق منها.");return;}
  if(!window.crypto?.subtle){setSecurityResult("breachPasswordResult","المتصفح لا يدعم الفحص الآمن","جرّب متصفحاً حديثاً يدعم Web Crypto.");return;}
- btn.disabled=true;btn.textContent="جارٍ الفحص… / Checking…";
+ btn.disabled=true;btn.textContent=t("checking");
  setSecurityResult("breachPasswordResult","جارٍ الفحص الآمن","تُحسب البصمة داخل المتصفح…");
  try{
   const bytes=new TextEncoder().encode(password);
@@ -161,7 +175,7 @@ async function checkPasswordExposure(){
   if(count>0)setSecurityResult("breachPasswordResult","كلمة المرور ظهرت في تسريبات / Password exposed","عُثر على هذه البصمة "+count.toLocaleString()+" مرة. غيّر كلمة المرور فوراً ولا تستخدمها مجدداً.","notice security-result-warning");
   else setSecurityResult("breachPasswordResult","لم يُعثر عليها في قاعدة البيانات / No match","لم تُعثر البصمة في قاعدة بيانات Pwned Passwords الحالية. هذا لا يثبت أنها آمنة.");
  }catch(error){setSecurityResult("breachPasswordResult","تعذر الفحص / Check unavailable",error.message||"حاول لاحقاً.");}
- finally{input.value="";btn.disabled=false;btn.textContent="فحص آمن / Check safely";}
+ finally{input.value="";btn.disabled=false;btn.textContent=t("checkSafely");}
 }
 function checkUrlReputation(){
  const input=$("securityUrlInput"),value=(input?.value||"").trim();

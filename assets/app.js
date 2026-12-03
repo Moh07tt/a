@@ -638,29 +638,34 @@ const initialTab=location.hash.slice(1);
 setActiveTab(["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","security-tools","sources","iraq-watch","methodology"].includes(initialTab)?initialTab:"overview");
 loadKev();
 
-/* GoatCounter visitor count: externalized to support a strict script-src CSP. */
+/* GoatCounter visitor count */
 (function () {
   var attempts = 0;
   var timer = setInterval(function () {
     attempts += 1;
-    if (window.goatcounter && window.goatcounter.visit_count) {
+    var target = document.querySelector('#visitor-count');
+    if (window.goatcounter && typeof window.goatcounter.visit_count === 'function' && target) {
       clearInterval(timer);
-      window.goatcounter.visit_count({
-        append: '#visitor-count',
-        path: 'TOTAL',
-        style: 'div { background: transparent; border: 0; color: #e8f0ff; font: 700 24px Inter, sans-serif; padding: 0; width: auto; height: auto; } #gcvc-for { color: #9aacc5; font-size: 11px; } #gcvc-by { color: #7f91aa; font-size: 10px; }'
-      });
+      target.textContent = '';
+      try {
+        window.goatcounter.visit_count({
+          append: '#visitor-count',
+          path: 'TOTAL',
+          style: 'div { background: transparent; border: 0; color: #e8f0ff; font: 700 24px Inter, sans-serif; padding: 0; width: auto; height: auto; } #gcvc-for { color: #9aacc5; font-size: 11px; } #gcvc-by { color: #7f91aa; font-size: 10px; }'
+        });
+      } catch (error) {
+        target.textContent = 'تعذر تحميل عدد الزوار حالياً';
+        console.warn('GoatCounter count unavailable', error);
+      }
     } else if (attempts >= 80) {
       clearInterval(timer);
-      var target = document.querySelector('#visitor-count');
       if (target) {
-        target.textContent = 'عداد الزوار غير متاح حالياً — افتح لوحة الإحصائيات';
+        target.textContent = 'عداد الزوار غير متاح حالياً — افتح لوحة الإحصائيات ';
         var link = document.createElement('a');
         link.href = 'https://mohammedalsafi.goatcounter.com/';
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.textContent = 'GoatCounter';
-        target.appendChild(document.createTextNode(' '));
         target.appendChild(link);
       }
     }

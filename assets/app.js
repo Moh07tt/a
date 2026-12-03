@@ -637,3 +637,17 @@ loadIraqAdvisories();
 const initialTab=location.hash.slice(1);
 setActiveTab(["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","security-tools","sources","iraq-watch","methodology"].includes(initialTab)?initialTab:"overview");
 loadKev();
+
+/* GoatCounter visitor count: externalized to support a stricter script-src CSP. */
+(function () {
+  var timer = setInterval(function () {
+    if (window.goatcounter && window.goatcounter.visit_count) {
+      clearInterval(timer);
+      window.goatcounter.visit_count({
+        append: '#visitor-count',
+        path: 'TOTAL',
+        style: 'div { background: transparent; border: 0; color: #e8f0ff; font: 700 24px Inter, sans-serif; padding: 0; width: auto; height: auto; } #gcvc-for { color: #9aacc5; font-size: 11px; } #gcvc-by { color: #7f91aa; font-size: 10px; }'
+      });
+    }
+  }, 100);
+})();

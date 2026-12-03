@@ -638,36 +638,31 @@ const initialTab=location.hash.slice(1);
 setActiveTab(["overview","vulnerabilities","alerts","global-threats","cve-intelligence","ioc-lab","security-tools","sources","iraq-watch","methodology"].includes(initialTab)?initialTab:"overview");
 loadKev();
 
-/* GoatCounter visitor count */
+/* GoatCounter visitor count: fetch JSON and render a native dark card (no iframe). */
 (function () {
-  var attempts = 0;
-  var timer = setInterval(function () {
-    attempts += 1;
-    var target = document.querySelector('#visitor-count');
-    if (window.goatcounter && typeof window.goatcounter.visit_count === 'function' && target) {
-      clearInterval(timer);
-      target.textContent = '';
-      try {
-        window.goatcounter.visit_count({
-          append: '#visitor-count',
-          path: 'TOTAL',
-          style: 'div { background: transparent; border: 0; color: #e8f0ff; font: 700 24px Inter, sans-serif; padding: 0; width: auto; height: auto; } #gcvc-for { color: #9aacc5; font-size: 11px; } #gcvc-by { color: #7f91aa; font-size: 10px; }'
-        });
-      } catch (error) {
-        target.textContent = 'تعذر تحميل عدد الزوار حالياً';
-        console.warn('GoatCounter count unavailable', error);
-      }
-    } else if (attempts >= 80) {
-      clearInterval(timer);
-      if (target) {
-        target.textContent = 'عداد الزوار غير متاح حالياً — افتح لوحة الإحصائيات ';
-        var link = document.createElement('a');
-        link.href = 'https://mohammedalsafi.goatcounter.com/';
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = 'GoatCounter';
-        target.appendChild(link);
-      }
-    }
-  }, 100);
+  var target = document.querySelector('#visitor-count');
+  if (!target) return;
+  target.textContent = 'جارٍ تحميل عدد الزيارات…';
+  target.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:116px;width:100%;box-sizing:border-box;padding:20px 16px;border:1px solid #29435f;border-radius:16px;background:linear-gradient(145deg,#17263a,#0d1929);color:#9fb5d2;text-align:center;overflow:hidden;';
+  fetch('https://mohammedalsafi.goatcounter.com/counter/TOTAL.json', { credentials: 'omit', cache: 'no-store' })
+    .then(function (response) {
+      if (!response.ok) throw new Error('Counter request failed: ' + response.status);
+      return response.json();
+    })
+    .then(function (data) {
+      var label = document.createElement('span');
+      label.textContent = 'إجمالي الزيارات';
+      label.style.cssText = 'font-size:14px;color:#9fb5d2;letter-spacing:.3px;';
+      var number = document.createElement('strong');
+      number.textContent = data.count || '0';
+      number.style.cssText = 'display:block;font-size:clamp(34px,7vw,48px);line-height:1.15;font-weight:800;letter-spacing:1px;color:#f2f7ff;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(80,170,255,.22);';
+      var source = document.createElement('span');
+      source.textContent = 'محدّث عبر GoatCounter';
+      source.style.cssText = 'font-size:11px;color:#7189a8;';
+      target.replaceChildren(label, number, source);
+    })
+    .catch(function (error) {
+      target.textContent = 'تعذّر تحميل العدد الآن — افتح لوحة الإحصائيات';
+      console.warn('GoatCounter count unavailable', error);
+    });
 })();

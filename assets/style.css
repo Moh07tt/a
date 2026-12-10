@@ -347,3 +347,21 @@ button,select{min-height:36px}
 .security-priority-link>span:first-child{color:#79c5ff}
 .hero-tools-button{margin-top:13px;border-color:#3b78a8;color:#b7dcff;background:#10263c}
 .hero-tools-button:hover{background:#173b5c;border-color:#68b8ff}
+
+/* CVE table readability and MCP search results */
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;border-radius:8px}
+.table-wrap table{min-width:1040px;table-layout:auto}
+.table-wrap th,.table-wrap td{white-space:normal;word-break:normal;overflow-wrap:break-word;vertical-align:top;line-height:1.65}
+.table-wrap th:nth-child(3),.table-wrap td:nth-child(3){min-width:210px}
+.table-wrap th:nth-child(7),.table-wrap td:nth-child(7){min-width:260px}
+.table-wrap td.action-cell{min-width:260px;max-width:360px;line-height:1.75}
+.table-wrap td.vendor-cell{min-width:135px}
+.table-wrap .cve-link{white-space:nowrap}
+.mcp-cve-results{display:grid;gap:9px;margin:13px 0}
+.mcp-results-head{display:flex;justify-content:space-between;gap:10px;color:#a9bfd8;font-size:10px;padding:4px 2px}
+.mcp-cve-result{min-width:0;padding:13px;border:1px solid #2b405a;border-radius:9px;background:#0d1a29}
+.mcp-cve-top,.mcp-cve-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mcp-cve-result p{font-size:11px;line-height:1.8;color:#bdcadd;margin:10px 0;overflow-wrap:anywhere}
+.mcp-cve-meta{font-size:9px;color:#8298b2;border-top:1px solid #26394f;padding-top:8px}
+.mcp-cve-meta a{color:#8fc4ff;text-decoration:none}
+@media(max-width:720px){.table-wrap table{min-width:980px}.table-wrap th,.table-wrap td{font-size:10px;padding:10px 8px}.mcp-cve-result{padding:11px}.mcp-cve-result p{font-size:10px}}

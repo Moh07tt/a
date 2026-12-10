@@ -70,7 +70,7 @@ function validCveId(value: string) {
 }
 
 async function handlePublicApi(request: Request): Promise<Response> {
-  if (request.method === "OPTIONS") return apiJson({}, 204);
+  if (request.method === "OPTIONS") return apiJson({ ok: true });
   if (request.method !== "GET") return apiError("Method not allowed. Use GET.", 405);
 
   const url = new URL(request.url);
@@ -100,7 +100,6 @@ async function handlePublicApi(request: Request): Promise<Response> {
     const upstream = await fetch(nvdUrl, {
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(12000),
-      cf: { cacheTtl: API_CACHE_SECONDS, cacheEverything: true },
     } as RequestInit);
     if (!upstream.ok) return apiError("NIST NVD is temporarily unavailable.", 502, { upstreamStatus: upstream.status });
     const payload = await upstream.json() as any;

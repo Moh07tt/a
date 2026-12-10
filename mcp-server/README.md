@@ -81,3 +81,5 @@ Responses are JSON. Successful responses include a `data` object or array and a 
 ### Deploy the API update
 
 The REST API is part of this Worker source. Deploy from the `mcp-server` directory using the existing Cloudflare Worker account and project. The Wrangler name is aligned with the existing `mohammed-al-safi-mcp` Worker. After deployment, test `/api/v1/health` before using the other endpoints. Keep any Worker secrets configured in Cloudflare; never put them in this repository.
+
+For Git-connected Cloudflare Workers Builds in this repository, set the root directory to `mcp-server` and the deploy command to `npx wrangler deploy`. Keep the existing `/mcp` route intact when updating the Worker.

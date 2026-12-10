@@ -42,6 +42,158 @@ function safeExternalServers(env: Env): ExternalServer[] {
   }
 }
 
+
+const API_VERSION = "v1";
+const API_CACHE_SECONDS = 300;
+
+function apiJson(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data, null, 2), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": status === 200 ? `public, max-age=60, s-maxage=${API_CACHE_SECONDS}` : "no-store",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Accept, Content-Type",
+      "Access-Control-Max-Age": "86400",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+function apiError(message: string, status: number, details?: unknown) {
+  return apiJson({ error: { message, ...(details === undefined ? {} : { details }) } }, status);
+}
+
+function validCveId(value: string) {
+  return /^CVE-\\d{4}-\\d{4,}$/i.test(value);
+}
+
+async function handlePublicApi(request: Request): Promise<Response> {
+  if (request.method === "OPTIONS") return apiJson({}, 204);
+  if (request.method !== "GET") return apiError("Method not allowed. Use GET.", 405);
+
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  if (path === "/api/v1/health") {
+    return apiJson({
+      name: "Mohammed Al-Safi Cyber Intelligence API",
+      version: API_VERSION,
+      status: "online",
+      endpoints: [
+        "GET /api/v1/health",
+        "GET /api/v1/cve/{CVE-ID}",
+        "GET /api/v1/cves?keyword={term}&limit=10",
+        "GET /api/v1/kev?cve_id={CVE-ID}&vendor={name}&limit=20",
+      ],
+      authentication: "Not required for public read-only endpoints",
+      sources: ["NIST NVD", "CISA KEV"],
+      updated: new Date().toISOString(),
+    });
+  }
+
+  if (path.startsWith("/api/v1/cve/")) {
+    const cveId = decodeURIComponent(path.slice("/api/v1/cve/".length)).toUpperCase();
+    if (!validCveId(cveId)) return apiError("Invalid CVE ID. Expected format CVE-YYYY-NNNN.", 400);
+    const nvdUrl = new URL(NVD_API);
+    nvdUrl.searchParams.set("cveId", cveId);
+    const upstream = await fetch(nvdUrl, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(12000),
+      cf: { cacheTtl: API_CACHE_SECONDS, cacheEverything: true },
+    } as RequestInit);
+    if (!upstream.ok) return apiError("NIST NVD is temporarily unavailable.", 502, { upstreamStatus: upstream.status });
+    const payload = await upstream.json() as any;
+    const entry = payload.vulnerabilities?.[0]?.cve;
+    if (!entry) return apiError("CVE record not found.", 404);
+    const description = (entry.descriptions ?? []).find((item: any) => item.lang === "en")?.value ?? "";
+    const metric = entry.metrics?.cvssMetricV40?.[0]?.cvssData ??
+      entry.metrics?.cvssMetricV31?.[0]?.cvssData ??
+      entry.metrics?.cvssMetricV30?.[0]?.cvssData ??
+      entry.metrics?.cvssMetricV2?.[0]?.cvssData;
+    return apiJson({
+      data: {
+        id: entry.id,
+        published: entry.published,
+        lastModified: entry.lastModified,
+        status: entry.vulnStatus,
+        description,
+        cvss: metric ? { version: metric.version, score: metric.baseScore, severity: metric.baseSeverity } : null,
+        source: "NIST National Vulnerability Database",
+        url: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(entry.id)}`,
+      },
+      meta: { apiVersion: API_VERSION, retrievedAt: new Date().toISOString() },
+    });
+  }
+
+  if (path === "/api/v1/cves") {
+    const keyword = (url.searchParams.get("keyword") ?? "").trim();
+    const limit = Math.min(10, Math.max(1, Number(url.searchParams.get("limit")) || 5));
+    if (keyword.length < 2 || keyword.length > 120) return apiError("Provide a keyword between 2 and 120 characters.", 400);
+    const nvdUrl = new URL(NVD_API);
+    nvdUrl.searchParams.set("keywordSearch", keyword);
+    nvdUrl.searchParams.set("resultsPerPage", String(limit));
+    const upstream = await fetch(nvdUrl, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(12000),
+      cf: { cacheTtl: API_CACHE_SECONDS, cacheEverything: true },
+    } as RequestInit);
+    if (!upstream.ok) return apiError("NIST NVD is temporarily unavailable.", 502, { upstreamStatus: upstream.status });
+    const payload = await upstream.json() as any;
+    return apiJson({
+      data: (payload.vulnerabilities ?? []).map((row: any) => {
+        const cve = row.cve ?? {};
+        const description = (cve.descriptions ?? []).find((item: any) => item.lang === "en")?.value ?? "";
+        const metric = cve.metrics?.cvssMetricV40?.[0]?.cvssData ?? cve.metrics?.cvssMetricV31?.[0]?.cvssData ?? cve.metrics?.cvssMetricV30?.[0]?.cvssData;
+        return {
+          id: cve.id,
+          published: cve.published,
+          lastModified: cve.lastModified,
+          description,
+          cvss: metric ? { version: metric.version, score: metric.baseScore, severity: metric.baseSeverity } : null,
+          url: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(cve.id ?? "")}`,
+        };
+      }),
+      meta: { totalResults: payload.totalResults ?? 0, limit, source: "NIST NVD", apiVersion: API_VERSION },
+    });
+  }
+
+  if (path === "/api/v1/kev") {
+    const cveId = (url.searchParams.get("cve_id") ?? "").trim().toUpperCase();
+    const vendor = (url.searchParams.get("vendor") ?? "").trim().toLowerCase();
+    const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 20));
+    if (cveId && !validCveId(cveId)) return apiError("Invalid CVE ID.", 400);
+    if (vendor.length > 80) return apiError("Vendor filter is too long.", 400);
+    const upstream = await fetch(CISA_KEV, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(12000),
+      cf: { cacheTtl: API_CACHE_SECONDS, cacheEverything: true },
+    } as RequestInit);
+    if (!upstream.ok) return apiError("CISA KEV is temporarily unavailable.", 502, { upstreamStatus: upstream.status });
+    const catalog = await upstream.json() as any;
+    let rows = Array.isArray(catalog.vulnerabilities) ? catalog.vulnerabilities : [];
+    if (cveId) rows = rows.filter((row: any) => String(row.cveID).toUpperCase() === cveId);
+    if (vendor) rows = rows.filter((row: any) => String(row.vendorProject ?? "").toLowerCase().includes(vendor));
+    const totalMatches = rows.length;
+    return apiJson({
+      data: rows.slice(0, limit).map((row: any) => ({
+        cveID: row.cveID,
+        vendorProject: row.vendorProject,
+        product: row.product,
+        vulnerabilityName: row.vulnerabilityName,
+        dateAdded: row.dateAdded,
+        dueDate: row.dueDate,
+        knownRansomwareCampaignUse: row.knownRansomwareCampaignUse,
+        requiredAction: row.requiredAction,
+        notes: row.notes,
+      })),
+      meta: { totalMatches, returned: Math.min(totalMatches, limit), limit, catalogVersion: catalog.catalogVersion, dateReleased: catalog.dateReleased, source: "CISA KEV", apiVersion: API_VERSION },
+    });
+  }
+
+  return apiError("API endpoint not found. See /api/v1/health for available endpoints.", 404);
+}
+
 function createServer(env: Env) {
   const server = new McpServer({
     name: "Mohammed Al-Safi Cyber Intelligence",
@@ -187,6 +339,10 @@ function createServer(env: Env) {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
+      return handlePublicApi(request);
+    }
     const origin = request.headers.get("Origin");
     if (origin && origin !== SITE_ORIGIN) {
       return new Response("Forbidden origin", { status: 403 });

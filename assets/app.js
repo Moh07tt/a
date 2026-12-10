@@ -536,23 +536,23 @@ async function searchCveWithMcp(){
  if(!query){showToast(lang==="ar"?"أدخل رقم CVE أو كلمة بحث":"Enter a CVE ID or keyword");return;}
  const button=$("cveQuickOpen"), output=$("mcpCveResults");
  button.disabled=true;button.setAttribute("aria-busy","true");
- output.innerHTML='<div class="notice"><span class="spinner"></span> '+(lang==="ar"?"جارٍ البحث عبر خادم MCP…":"Searching through MCP server…")+'</div>';
+ output.innerHTML='<div class="notice"><span class="spinner"></span> '+(lang==="ar"?"جارٍ البحث عبر واجهة API العامة…":"Searching the public REST API…")+'</div>';
  try{
-  const isCve=/^CVE-\d{4}-\d{4,}$/i.test(query);
-  const args=isCve?{cve_id:query.toUpperCase(),limit:8}:{keyword:query,limit:8};
-  const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/mcp",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:"search_cve",arguments:args}})});
-  if(!response.ok)throw new Error("MCP HTTP "+response.status);
-  const rpc=await response.json();if(rpc.error)throw new Error(rpc.error.message||"MCP request failed");
-  const raw=rpc.result?.content?.find(x=>x.type==="text")?.text;if(!raw)throw new Error("Empty MCP response");
-  const data=JSON.parse(raw);if(data.error)throw new Error(data.error);
-  const rows=Array.isArray(data.results)?data.results:[];
+  const isCve=/^CVE-\\d{4}-\\d{4,}$/i.test(query);
+  const endpoint=isCve
+   ? "https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/cve/"+encodeURIComponent(query.toUpperCase())
+   : "https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/cves?keyword="+encodeURIComponent(query)+"&limit=8";
+  const response=await fetch(endpoint,{headers:{Accept:"application/json"},cache:"no-store"});
+  const payload=await response.json();
+  if(!response.ok)throw new Error(payload.error?.message||("API HTTP "+response.status));
+  const rows=isCve?(payload.data?[payload.data]:[]):(Array.isArray(payload.data)?payload.data:[]);
   if(!rows.length){output.innerHTML='<div class="notice">'+(lang==="ar"?"لا توجد نتائج مطابقة في قاعدة NIST NVD.":"No matching records in NIST NVD.")+'</div>';return;}
-  output.innerHTML='<div class="mcp-results-head"><b>'+(lang==="ar"?"نتائج NIST NVD":"NIST NVD results")+'</b><span>'+Number(data.totalResults||rows.length).toLocaleString()+' '+(lang==="ar"?"نتيجة":"results")+'</span></div>'+rows.map(item=>{
+  output.innerHTML='<div class="mcp-results-head"><b>'+(lang==="ar"?"نتائج NIST NVD عبر API":"NIST NVD results via API")+'</b><span>'+Number(payload.meta?.totalResults||rows.length).toLocaleString()+' '+(lang==="ar"?"نتيجة":"results")+'</span></div>'+rows.map(item=>{
    const cvss=item.cvss||{},sev=String(cvss.severity||"").toLowerCase();
    const link=item.url||("https://nvd.nist.gov/vuln/detail/"+encodeURIComponent(item.id||""));
    return '<article class="mcp-cve-result"><div class="mcp-cve-top"><button type="button" class="cve-link cve-open-button" data-cve="'+esc(item.id)+'">'+esc(item.id)+'</button><span class="severity-pill severity-'+(["critical","high","medium","low"].includes(sev)?sev:"none")+'">'+esc(cvss.severity||(lang==="ar"?"غير مصنّف":"Not scored"))+(cvss.score!=null?" · "+esc(cvss.score):"")+'</span></div><p>'+esc(item.description||"")+'</p><div class="mcp-cve-meta"><span>'+esc(item.published?new Date(item.published).toLocaleDateString(getDisplayLocale()):"—")+'</span><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">NIST NVD ↗</a></div></article>';
   }).join("");
- }catch(error){output.innerHTML='<div class="notice security-result-warning">'+(lang==="ar"?"تعذّر الاتصال بخادم MCP: ":"MCP search failed: ")+esc(error.message)+'</div>';}
+ }catch(error){output.innerHTML='<div class="notice security-result-warning">'+(lang==="ar"?"تعذّر الاتصال بواجهة API: ":"API search failed: ")+esc(error.message)+'</div>';}
  finally{button.disabled=false;button.removeAttribute("aria-busy");}
 }
 $("cveQuickOpen").addEventListener("click",searchCveWithMcp);

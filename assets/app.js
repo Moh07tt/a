@@ -312,7 +312,9 @@ async function showCveDetails(id) {
     const cve=payload.data;
     if(!cve?.id) throw new Error("CVE record not found");
     const cvss=cve.cvss||{};
-    const severity=cvss.severity||t("notScored");
+    const severityRaw=cvss.severity||t("notScored");
+    const severity=lang==="ar"?({CRITICAL:"حرج",HIGH:"مرتفع",MEDIUM:"متوسط",LOW:"منخفض"}[String(severityRaw).toUpperCase()]||severityRaw):severityRaw;
+    const bi=(ar,en)=>lang==="ar"?ar+" / "+en:en+" / "+ar;
     const score=cvss.score??"—";
     const severityClass=["critical","high","medium","low"].includes(String(severity).toLowerCase())?String(severity).toLowerCase():"none";
     const weaknesses=Array.isArray(cve.weaknesses)?cve.weaknesses:[];
@@ -329,13 +331,12 @@ async function showCveDetails(id) {
       return parts.length?parts.join(" · "):(lang==="ar"?"راجع نطاق الإصدارات في المرجع الرسمي":"See vendor/NVD version details");
     };
     const kevSection=kev?.listed
-      ? '<section class="cve-detail-section"><h3>'+(lang==="ar"?"استغلال معروف — مدرج في CISA KEV":"Known exploitation — listed in CISA KEV")+'</h3><p><b>'+(lang==="ar"?"الشركة / المنتج: ":"Vendor / product: ")+'</b>'+esc([kev.vendorProject,kev.product].filter(Boolean).join(" / ")||"—")+'</p><p><b>'+(lang==="ar"?"تاريخ الإضافة: ":"Date added: ")+'</b>'+esc(date(kev.dateAdded))+' · <b>'+(lang==="ar"?"الموعد النهائي: ":"Due date: ")+'</b>'+esc(date(kev.dueDate))+'</p><p><b>'+(lang==="ar"?"الإجراء المطلوب: ":"Required action: ")+'</b>'+esc(kev.requiredAction||"—")+'</p><p><b>'+(lang==="ar"?"استخدام في حملات فدية: ":"Known ransomware use: ")+'</b>'+esc(kev.knownRansomwareCampaignUse||"—")+'</p>'+(kev.notes?'<p>'+esc(kev.notes)+'</p>':"")+'</section>'
+      ? '<section class="cve-detail-section"><h3>'+bi("استغلال معروف — مدرج في كتالوج CISA KEV","Known exploitation — listed in CISA KEV")+'</h3><p><b>'+bi("الشركة / المنتج: ","Vendor / product: ")+'</b>'+esc([kev.vendorProject,kev.product].filter(Boolean).join(" / ")||"—")+'</p><p><b>'+bi("تاريخ الإضافة: ","Date added: ")+'</b>'+esc(date(kev.dateAdded))+' · <b>'+bi("الموعد النهائي: ","Due date: ")+'</b>'+esc(date(kev.dueDate))+'</p><p><b>'+bi("الإجراء المطلوب: ","Required action: ")+'</b>'+esc(kev.requiredAction||"—")+'</p><p><b>'+bi("الاستخدام المعروف في حملات الفدية: ","Known ransomware use: ")+'</b>'+esc(kev.knownRansomwareCampaignUse||"—")+'</p>'+(kev.notes?'<p>'+esc(kev.notes)+'</p>':"")+'</section>'
       : kev?.listed===false
-        ? '<section class="cve-detail-section"><h3>'+(lang==="ar"?"حالة CISA KEV":"CISA KEV status")+'</h3><p>'+(lang==="ar"?"لم يُعثر على هذا المعرّف في كتالوج CISA KEV وقت الاستعلام. هذا لا يثبت عدم وجود استغلال.":"This CVE was not found in the CISA KEV catalog at lookup time. This does not prove it is not exploited.")+'</p></section>'
+        ? '<section class="cve-detail-section"><h3>'+bi("حالة CISA KEV","CISA KEV status")+'</h3><p>'+(lang==="ar"?"لم يُعثر على هذا المعرّف في كتالوج CISA KEV وقت الاستعلام. هذا لا يثبت عدم وجود استغلال.":"This CVE was not found in the CISA KEV catalog at lookup time. This does not prove it is not exploited.")+'</p></section>'
         : '<section class="cve-detail-section"><h3>CISA KEV</h3><p>'+(lang==="ar"?"تعذر التحقق من كتالوج CISA حالياً.":"CISA catalog status is temporarily unavailable.")+'</p></section>';
-    const mitigation=kev?.listed&&kev.requiredAction
-      ? kev.requiredAction
-      : (lang==="ar"?"راجع إرشادات الشركة المصنّعة وحدّث إلى إصدار مصحح ومدعوم. لا تعتمد على رقم إصدار آمن ما لم تؤكده نشرة المورّد الرسمية.":"Consult the vendor advisory and upgrade to a supported fixed release. Do not assume a safe version unless confirmed by the vendor's official advisory.");
+    const mitigation=lang==="ar"?"ثبّت التحديثات الأمنية المتاحة لجميع الأصول المتأثرة. إذا لم يتوفر تحديث، فاتبع إجراءات التخفيف الرسمية أو اعزل/أزل الأصل المتأثر وفق توجيهات الجهة المختصة. لا تفترض أن إصداراً معيناً آمن دون تأكيد رسمي.":"Apply available security updates to affected assets. If no update is available, follow the vendor's official mitigations or isolate/remove affected assets as directed. Do not assume a version is safe without official confirmation.";
+    const originalAction=kev?.listed&&kev.requiredAction?kev.requiredAction:null;
     $("cveDetailBody").innerHTML=`
       <div class="cve-metrics">
         <div class="cve-metric"><small>${esc(t("severity"))}</small><b class="severity-pill severity-${esc(severityClass)}">${esc(severity)}</b></div>
@@ -343,15 +344,15 @@ async function showCveDetails(id) {
         <div class="cve-metric"><small>${esc(t("published"))}</small><b>${esc(date(cve.published))}</b></div>
         <div class="cve-metric"><small>${esc(t("lastModified"))}</small><b>${esc(date(cve.lastModified))}</b></div>
       </div>
-      <section class="cve-detail-section"><h3>${esc(t("description"))}</h3><p>${esc(cve.description||t("noDescription"))}</p></section>
-      <section class="cve-detail-section"><h3>${lang==="ar"?"درجة التقييم والمتجه الأمني":"CVSS vector"}</h3><p>${cvss.vector?'<code>'+esc(cvss.vector)+'</code>':(lang==="ar"?"لا يتوفر متجه CVSS.":"No CVSS vector supplied.")}</p></section>
-      <section class="cve-detail-section"><h3>${lang==="ar"?"المعالجة والتوصية":"Remediation guidance"}</h3><p>${esc(mitigation)}</p><p class="intel-small-note">${lang==="ar"?"تحقق دائماً من تعليمات المورّد؛ بيانات NVD وKEV لا تحدد وحدها إصداراً آمناً لكل بيئة.":"Always verify vendor instructions; NVD and KEV data alone do not establish a universally safe version."}</p></section>
+      <section class="cve-detail-section"><h3>${esc(bi("الوصف التقني الأصلي من NVD","Original technical description from NVD"))}</h3><p>${esc(cve.description||t("noDescription"))}</p>${lang==="ar"?'<p class="intel-small-note">النص أعلاه من المصدر الرسمي باللغة الأصلية للحفاظ على الدقة التقنية.</p>':""}</section>
+      <section class="cve-detail-section"><h3>${esc(bi("درجة التقييم والمتجه الأمني","CVSS score and vector"))}</h3><p>${cvss.vector?'<code>'+esc(cvss.vector)+'</code>':(lang==="ar"?"لا يتوفر متجه CVSS.":"No CVSS vector supplied.")}</p></section>
+      <section class="cve-detail-section"><h3>${esc(bi("المعالجة والتوصية","Remediation guidance"))}</h3><p>${esc(mitigation)}</p>${originalAction?'<p><b>'+esc(bi("النص الأصلي لإجراء CISA","Original CISA required action"))+'</b></p><p>'+esc(originalAction)+'</p>':""}<p class="intel-small-note">${esc(bi("تحقق دائماً من تعليمات المورّد؛ بيانات NVD وKEV لا تحدد وحدها إصداراً آمناً لكل بيئة.","Always verify vendor instructions; NVD and KEV data alone do not establish a universally safe version."))}</p></section>
       ${kevSection}
-      <section class="cve-detail-section"><h3>${esc(t("weaknesses"))}</h3><p>${weaknesses.length?weaknesses.map(esc).join(" · "):"—"}</p></section>
-      <section class="cve-detail-section"><h3>${esc(t("affectedProducts"))}</h3>${affected.length?'<ul class="cve-reference-list">'+affected.slice(0,20).map(item=>'<li><code>'+esc(item.criteria||"")+'</code><br><small>'+esc(versionRange(item))+'</small></li>').join("")+'</ul>':'<p>'+(lang==="ar"?"لا تتوفر بيانات نطاق المنتجات في سجل NVD.":"No affected-product configuration was supplied by NVD.")+'</p>'}</section>
-      <section class="cve-detail-section"><h3>${esc(t("references"))}</h3>${refs.length?'<ul class="cve-reference-list">'+refs.map(item=>'<li><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.url)+'</a>'+(item.tags?.length?' <small>· '+esc(item.tags.join(", "))+'</small>':"")+'</li>').join("")+'</ul>':'<p>'+esc(t("noReferences"))+'</p>'}</section>
+      <section class="cve-detail-section"><h3>${esc(bi("أنواع الضعف","Weaknesses"))}</h3><p>${weaknesses.length?weaknesses.map(esc).join(" · "):"—"}</p></section>
+      <section class="cve-detail-section"><h3>${esc(bi("المنتجات والإصدارات المتأثرة","Affected products and versions"))}</h3>${affected.length?'<ul class="cve-reference-list">'+affected.slice(0,20).map(item=>'<li><code>'+esc(item.criteria||"")+'</code><br><small>'+esc(versionRange(item))+'</small></li>').join("")+'</ul>':'<p>'+(lang==="ar"?"لا تتوفر بيانات نطاق المنتجات في سجل NVD.":"No affected-product configuration was supplied by NVD.")+'</p>'}</section>
+      <section class="cve-detail-section"><h3>${esc(bi("المراجع الرسمية","Official references"))}</h3>${refs.length?'<ul class="cve-reference-list">'+refs.map(item=>'<li><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">'+esc(item.url)+'</a>'+(item.tags?.length?' <small>· '+esc(item.tags.join(", "))+'</small>':"")+'</li>').join("")+'</ul>':'<p>'+esc(t("noReferences"))+'</p>'}</section>
       <div class="cve-detail-actions"><a class="outline-button" href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">${esc(t("openNvd"))}</a><a class="outline-button" href="https://www.cve.org/CVERecord?id=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">${esc(t("openCve"))}</a></div>
-      <p class="cve-attribution">Sources: NIST National Vulnerability Database and CISA Known Exploited Vulnerabilities. Retrieved: ${esc(payload.meta?.retrievedAt||"—")}.</p>`;
+      <p class="cve-attribution">${esc(bi("المصادر: قاعدة NIST الوطنية للثغرات وكتالوج CISA للثغرات المستغلة. وقت الاسترجاع: ","Sources: NIST National Vulnerability Database and CISA Known Exploited Vulnerabilities. Retrieved: "))}${esc(payload.meta?.retrievedAt||"—")}.</p>`;
   } catch(err) {
     console.warn("CVE detail lookup failed:",err);
     $("cveDetailBody").innerHTML=`<p class="cve-error">${esc(t("cveUnavailable"))}</p><div class="cve-detail-actions"><a class="outline-button" href="https://nvd.nist.gov/vuln/detail/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">${esc(t("openNvd"))}</a><a class="outline-button" href="https://www.cve.org/CVERecord?id=${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">${esc(t("openCve"))}</a></div>`;

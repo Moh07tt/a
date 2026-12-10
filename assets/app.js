@@ -681,8 +681,31 @@ async function loadOtxStatus(){
  }
 }
 
+async function loadOtxIndicators(){
+ const node=$("otxIndicators");if(!node)return;
+ const heading=lang==="ar"?"مؤشرات OTX الأخيرة":"Recent OTX indicators";
+ node.replaceChildren();const b=document.createElement("b");b.textContent=heading;const loading=document.createElement("span");loading.textContent=lang==="ar"?"جارٍ تحميل المؤشرات من النبضات المشترَك بها…":"Loading indicators from subscribed pulses…";node.append(b,loading);
+ try{
+  const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/otx/indicators?limit=20",{headers:{Accept:"application/json"},cache:"no-store"});
+  const payload=await response.json();
+  if(!response.ok||!Array.isArray(payload.data))throw new Error(payload.error?.message||("HTTP "+response.status));
+  node.replaceChildren();node.append(b);
+  if(!payload.data.length){const empty=document.createElement("span");empty.textContent=lang==="ar"?"اتصال OTX يعمل، لكن لم تُرجع النبضات العشر الأخيرة مؤشرات قابلة للعرض.":"OTX is connected, but the latest ten subscribed pulses returned no displayable indicators.";node.append(empty);return;}
+  const meta=document.createElement("small");meta.textContent=lang==="ar"?"تم جلب "+Number(payload.meta?.returned||payload.data.length).toLocaleString("ar")+" مؤشراً من "+Number(payload.meta?.pulsesChecked||0).toLocaleString("ar")+" نبضات.":"Loaded "+Number(payload.meta?.returned||payload.data.length).toLocaleString()+" indicators from "+Number(payload.meta?.pulsesChecked||0).toLocaleString()+" pulses.";node.append(meta);
+  const list=document.createElement("div");list.className="otx-indicator-list";
+  payload.data.forEach(item=>{
+   const row=document.createElement("article");row.className="otx-indicator-row";
+   const value=document.createElement("code");value.textContent=String(item.indicator||"");
+   const detail=document.createElement("span");detail.textContent=String(item.type||"unknown")+" · "+String(item.title||"OTX pulse");
+   row.append(value,detail);list.append(row);
+  });
+  node.append(list);
+ }catch(error){node.replaceChildren();node.append(b);const message=document.createElement("span");message.textContent=lang==="ar"?"تعذر جلب مؤشرات OTX حالياً؛ تحقق من نشر Worker وصلاحية المفتاح.":"Could not retrieve OTX indicators. Check Worker deployment and API key permissions.";node.append(message);console.warn("OTX indicators unavailable",error);}
+}
+
 applyLanguage();
 loadOtxStatus();
+loadOtxIndicators();
 loadGlobalThreats();
 loadIraqAdvisories();
 const initialTab=location.hash.slice(1);

@@ -104,6 +104,8 @@ Search engines can discover the main page and public policy pages through `robot
 
 ## Public developer API | واجهة API العامة
 
+Bilingual developer documentation and an interactive API playground are published at `https://mohammed-al-safi-cyber-intelligence.pages.dev/api.html` (after the Pages deployment completes). The page includes endpoint descriptions, JavaScript/Python/PHP examples, and a live request tester.
+
 The separate Cloudflare Worker includes a public, read-only REST API v1 for NIST NVD CVE lookups and the CISA KEV catalog. Public API documentation, endpoint examples, response format, and deployment instructions are in [mcp-server/README.md](mcp-server/README.md#public-rest-api-v1). The API is served from the Worker host and is separate from the static Pages website.
 
 ## Remote MCP server | خادم MCP

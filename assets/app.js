@@ -66,6 +66,7 @@ const translations = {
     noResults:"لا توجد نتائج مطابقة.", records:"سجلات", cisaConnected:"متصل", cisaFailed:"غير متاح", allCampaigns:"كل مؤشرات الحملات", ransomwareYes:"استخدام الفدية: معروف", ransomwareNo:"لم يُذكر استخدام الفدية", ransomwareUse:"استخدام برمجيات الفدية", requiredAction:"الإجراء المطلوب", ransomwareKnown:"مذكور", ransomwareUnknown:"غير مذكور", actionUnavailable:"لم يحدد إجراء"
   }
 };
+Object.assign(translations.en,{livePriorityEyebrow:"LIVE THREAT UPDATES",livePriorityTitle:"Latest exploited vulnerabilities",livePriorityDescription:"Latest CISA KEV additions with CVSS enrichment from NIST NVD when available.",liveFeed:"Live feed",catalogUpdated:"Catalog updated",checkedAt:"Checked",dataSourcesLabel:"Sources",cvssPending:"CVSS not available",kevListed:"Listed in CISA KEV",viewDetails:"View details",noPriorityItems:"No recent records available.",critical:"Critical",high:"High",medium:"Medium",low:"Low",unknownSeverity:"Not scored"});
 Object.assign(translations.en,{
   heroToolsButton:"🛡 Open Security Tools",
   socialMedia:"Social media",siteVisitors:"SITE VISITORS",visitorCounterDescription:"Total visits to this platform",
@@ -74,6 +75,7 @@ Object.assign(translations.en,{
   developerApi:"Developer API",github:"GitHub",instagram:"Instagram",facebook:"Facebook",telegram:"Telegram",
   footerCopyright:"© 2026 Mohammed Al-Safi · Cyber Intelligence"
 });
+Object.assign(translations.ar,{livePriorityEyebrow:"تحديثات التهديدات المباشرة",livePriorityTitle:"أحدث الثغرات المستغلة",livePriorityDescription:"أحدث إضافات CISA KEV مع بيانات CVSS من NIST NVD عند توفرها.",liveFeed:"تغذية مباشرة",catalogUpdated:"آخر تحديث للكتالوج",checkedAt:"وقت الفحص",dataSourcesLabel:"المصادر",cvssPending:"درجة CVSS غير متاحة",kevListed:"مدرجة في CISA KEV",viewDetails:"عرض التفاصيل",noPriorityItems:"لا تتوفر سجلات حديثة حالياً.",critical:"حرج",high:"مرتفع",medium:"متوسط",low:"منخفض",unknownSeverity:"غير مصنّف"});
 Object.assign(translations.ar,{
   heroToolsButton:"🛡 ابدأ بأدوات الفحص الأمني",
   socialMedia:"وسائل التواصل الاجتماعي",siteVisitors:"زوار المنصة",visitorCounterDescription:"إجمالي الزيارات إلى هذه المنصة",
@@ -382,6 +384,22 @@ function updateStats(items){
   $("criticalCount").textContent=items.filter(x=>x.knownRansomwareCampaignUse==="Known").length.toLocaleString(getDisplayLocale());
   $("sourceCount").textContent="4";
 }
+async function renderLivePriorityFeed(catalog){
+ const list=$("livePriorityList");if(!list)return;
+ const latest=kevItems.slice(0,5);
+ $("priorityCatalogUpdated").textContent=catalog?.dateReleased?safeDate(String(catalog.dateReleased).slice(0,10)):"—";
+ $("priorityCheckedAt").textContent=new Date().toLocaleTimeString(getDisplayLocale());
+ if(!latest.length){list.innerHTML='<p class="loading-cell">'+esc(t("noPriorityItems"))+'</p>';return;}
+ list.innerHTML=latest.map(item=>`<article class="live-priority-item" data-priority-cve="${esc(item.cveID)}">
+ <div class="live-priority-top"><button type="button" class="cve-link cve-open-button" data-cve="${esc(item.cveID)}">${esc(item.cveID)}</button><span class="intel-tag tag-muted priority-cvss">${esc(t("cvssPending"))}</span></div>
+ <b class="live-priority-name">${esc(item.vulnerabilityName||item.product||item.vendorProject||"—")}</b><p>${esc([item.vendorProject,item.product].filter(Boolean).join(" · ")||"—")}</p>
+ <div class="live-priority-bottom"><span>${esc(t("kevListed"))} · ${esc(safeDate(item.dateAdded))}</span><button type="button" class="outline-button live-priority-details" data-cve="${esc(item.cveID)}">${esc(t("viewDetails"))}</button></div></article>`).join("");
+ await Promise.all(latest.map(async item=>{const card=list.querySelector('[data-priority-cve="'+item.cveID+'"]');if(!card)return;try{
+ const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/cve/"+encodeURIComponent(item.cveID),{headers:{Accept:"application/json"},cache:"no-store"});
+ if(!response.ok)throw new Error("NVD unavailable");const payload=await response.json(),cvss=payload.data?.cvss,badge=card.querySelector(".priority-cvss");if(!badge)return;
+ if(cvss&&Number.isFinite(Number(cvss.score))){const level=String(cvss.severity||"").toLowerCase();const key=["critical","high","medium","low"].includes(level)?level:"unknownSeverity";badge.className="intel-tag priority-cvss "+(key==="unknownSeverity"?"tag-muted":"severity-"+level);badge.textContent=Number(cvss.score).toFixed(1)+" · "+t(key);}else badge.textContent=t("cvssPending");
+ }catch(error){console.warn("Priority CVSS enrichment unavailable for",item.cveID,error);}}));
+}
 async function loadKev(){
   const button=$("liveRefreshBtn");
   if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
@@ -412,6 +430,7 @@ async function loadKev(){
     kevItems=data.vulnerabilities;
     kevItems.sort((a,b)=>new Date(b.dateAdded)-new Date(a.dateAdded));
     updateStats(kevItems);
+    renderLivePriorityFeed(data);
     const vendors=[...new Set(kevItems.map(x=>x.vendorProject).filter(Boolean))].sort();
     const current=$("vendorFilter").value;
     $("vendorFilter").innerHTML=`<option value="">${t("allVendors")}</option>`+vendors.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");

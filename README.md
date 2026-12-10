@@ -100,3 +100,14 @@ The public dashboard supports Arabic and English. On a first visit it follows th
 The interface includes skip navigation, keyboard-operable tabs, visible focus, responsive layouts and reduced-motion support. These are ongoing accessibility improvements, not a claim of independently audited WCAG conformance. See [Accessibility](https://moh07tt.github.io/a/accessibility.html) and [Privacy](https://moh07tt.github.io/a/privacy.html). The public site remains static and free to access; it does not require an account.
 
 Search engines can discover the main page and public policy pages through `robots.txt` and `sitemap.xml`. The supported interface languages are currently Arabic and English; English is the fallback for other browser languages.
+
+
+## Remote MCP server | خادم MCP
+
+A separate Cloudflare Worker project is available in `mcp-server/`. It exposes read-only defensive-intelligence tools over Streamable HTTP:
+
+- `search_cve` — search the public NIST NVD.
+- `get_cisa_kev` — query CISA's Known Exploited Vulnerabilities catalog.
+- `list_external_mcp_servers` and `call_external_mcp_tool` — connect through an operator-configured allowlist to approved external MCP servers. The external bridge stays disabled until its Cloudflare Worker secrets are configured.
+
+The MCP Worker is deployed separately from the static Cloudflare Pages dashboard. Follow [the MCP server deployment and security guide](mcp-server/README.md). Never commit API keys, bearer tokens, or external MCP credentials.

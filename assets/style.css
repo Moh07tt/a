@@ -664,3 +664,13 @@ footer{border-top:1px solid #1c3047;margin-top:20px;padding:20px 4px 8px}
   .top-actions{gap:4px}
   .lang-button,.icon-button{padding:6px 7px}
 }
+
+
+/* AlienVault OTX live indicator results */
+.otx-indicator-panel{margin-top:14px;padding:16px;border:1px solid var(--border,#29435f);border-radius:14px;background:rgba(10,24,40,.62);display:grid;gap:10px;min-width:0}
+.otx-indicator-panel>b{color:var(--text,#eef5ff);font-size:.95rem}
+.otx-indicator-panel>span,.otx-indicator-panel>small{color:var(--muted,#91a1ba);line-height:1.7}
+.otx-indicator-list{display:grid;gap:8px;max-height:360px;overflow:auto}
+.otx-indicator-row{display:grid;gap:5px;padding:10px 12px;border:1px solid var(--border,#29435f);border-radius:10px;min-width:0}
+.otx-indicator-row code{direction:ltr;text-align:left;overflow-wrap:anywhere;color:var(--text,#eef5ff);font-size:.86rem}
+.otx-indicator-row span{color:var(--muted,#91a1ba);font-size:.78rem}

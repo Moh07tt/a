@@ -131,10 +131,21 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         });
       }
     }
-    const unique = [...new Map(rows.filter(row => row.indicator).map(row => [row.type + ":" + row.indicator, row])).values()];
+    // Normalize keys so case-only variants do not appear as separate indicators.
+    const uniqueMap = new Map<string, any>();
+    for (const row of rows.filter(row => row.indicator)) {
+      const key = String(row.type).trim().toLowerCase() + ":" + String(row.indicator).trim().toLowerCase();
+      const existing = uniqueMap.get(key);
+      const rowTime = Date.parse(String(row.created ?? "")) || 0;
+      const existingTime = Date.parse(String(existing?.created ?? "")) || 0;
+      if (!existing || rowTime >= existingTime) uniqueMap.set(key, row);
+    }
+    const unique = [...uniqueMap.values()].sort((a, b) =>
+      (Date.parse(String(b.created ?? "")) || 0) - (Date.parse(String(a.created ?? "")) || 0)
+    );
     return apiJson({
       data: unique.slice(0, limit),
-      meta: { returned: Math.min(unique.length, limit), totalCollected: unique.length, pulsesChecked: pulses.length, source: "AlienVault OTX", retrievedAt: new Date().toISOString() }
+      meta: { returned: Math.min(unique.length, limit), totalCollected: unique.length, duplicatesRemoved: rows.filter(row => row.indicator).length - unique.length, pulsesChecked: pulses.length, source: "AlienVault OTX", retrievedAt: new Date().toISOString() }
     });
   }
 

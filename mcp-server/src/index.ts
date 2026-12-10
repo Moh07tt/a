@@ -7,6 +7,7 @@ import { z } from "zod";
 interface Env {
   MCP_ACCESS_TOKEN?: string;
   EXTERNAL_MCP_SERVERS?: string;
+  OTX_API_KEY?: string;
 }
 
 type ExternalServer = {
@@ -69,12 +70,30 @@ function validCveId(value: string) {
   return /^CVE-\d{4}-\d{4,}$/i.test(value);
 }
 
-async function handlePublicApi(request: Request): Promise<Response> {
+async function handlePublicApi(request: Request, env: Env): Promise<Response> {
   if (request.method === "OPTIONS") return apiJson({ ok: true });
   if (request.method !== "GET") return apiError("Method not allowed. Use GET.", 405);
 
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/api/v1/otx/status") {
+    if (!env.OTX_API_KEY) return apiJson({ error: { message: "AlienVault OTX is not configured. Add OTX_API_KEY as a Worker secret." } }, 503);
+    const upstream = await fetch("https://otx.alienvault.com/api/v1/pulses/subscribed?limit=10", {
+      headers: { Accept: "application/json", "X-OTX-API-KEY": env.OTX_API_KEY },
+      signal: AbortSignal.timeout(12000),
+      cf: { cacheTtl: 120, cacheEverything: true },
+    } as RequestInit);
+    if (!upstream.ok) return apiJson({ error: { message: "AlienVault OTX request failed.", upstreamStatus: upstream.status } }, upstream.status === 401 || upstream.status === 403 ? 502 : 503);
+    const payload = await upstream.json() as any;
+    const pulses = Array.isArray(payload.results) ? payload.results : Array.isArray(payload.pulses) ? payload.pulses : [];
+    const indicatorCount = pulses.reduce((sum: number, pulse: any) => sum + (Number(pulse.indicator_count ?? pulse.indicators_count ?? pulse.count ?? 0) || 0), 0);
+    const latest = pulses.map((pulse: any) => pulse.modified ?? pulse.created ?? null).filter(Boolean).sort().reverse()[0] ?? null;
+    return apiJson({
+      data: { connected: true, pulseCount: Number(payload.count ?? pulses.length) || pulses.length, returnedPulses: pulses.length, indicatorCount, latestUpdated: latest },
+      meta: { source: "AlienVault OTX", retrievedAt: new Date().toISOString() }
+    });
+  }
+
   if (path === "/api/v1/health") {
     return apiJson({
       name: "Mohammed Al-Safi Cyber Intelligence API",
@@ -87,7 +106,7 @@ async function handlePublicApi(request: Request): Promise<Response> {
         "GET /api/v1/kev?cve_id={CVE-ID}&vendor={name}&limit=20",
       ],
       authentication: "Not required for public read-only endpoints",
-      sources: ["NIST NVD", "CISA KEV"],
+      sources: ["NIST NVD", "CISA KEV", "AlienVault OTX (when configured)"],
       updated: new Date().toISOString(),
     });
   }
@@ -340,7 +359,7 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
-      return handlePublicApi(request);
+      return handlePublicApi(request, env);
     }
     const origin = request.headers.get("Origin");
     if (origin && origin !== SITE_ORIGIN) {

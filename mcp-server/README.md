@@ -1,0 +1,55 @@
+# Mohammed Al-Safi Cyber Intelligence — MCP Server
+
+Remote Model Context Protocol server for the public defensive-intelligence platform.
+
+## Endpoint
+
+After deployment: `https://<your-worker-subdomain>.workers.dev/mcp`
+
+The MCP endpoint is separate from the static Pages website. The Pages site remains the public dashboard.
+
+## Included tools
+
+- `search_cve`: search NIST NVD by CVE ID or keyword.
+- `get_cisa_kev`: query the CISA Known Exploited Vulnerabilities catalog.
+- `list_external_mcp_servers`: list explicitly approved external MCP endpoints.
+- `call_external_mcp_tool`: proxy a tool call to an approved external MCP endpoint. This requires a Worker secret and is disabled until configured.
+
+All intelligence lookups are read-only. The server does not scan, exploit, or modify third-party systems.
+
+## Deploy with Cloudflare
+
+1. Create a separate Cloudflare Worker project connected to this repository, with the Worker root directory set to `mcp-server`.
+2. Build command: `npm install`; deploy command: `npm run deploy`.
+3. Or deploy from a trusted terminal in this directory using `npm install` then `npm run deploy`.
+4. Test the deployed `/mcp` endpoint with the MCP Inspector: `npx @modelcontextprotocol/inspector`.
+
+Do not change the existing Pages project root or delete GitHub Pages. This Worker is an additional service.
+
+## Configure external MCP servers
+
+Add the following as a Worker secret named `EXTERNAL_MCP_SERVERS` (JSON array). Only add HTTPS MCP endpoints that you trust:
+
+```json
+[
+  {
+    "id": "approved-service",
+    "name": "Approved service",
+    "url": "https://trusted.example.com/mcp",
+    "headers": {}
+  }
+]
+```
+
+If the remote server requires a bearer token, put its authorization header in the server entry's `headers` value. Store this JSON only as a Worker secret; never commit real credentials to GitHub.
+
+Set another Worker secret named `MCP_ACCESS_TOKEN` to a long random value. Calls to `call_external_mcp_tool` must include `Authorization: Bearer <MCP_ACCESS_TOKEN>`. The access token is not a website visitor password; issue it only to trusted MCP clients.
+
+## Security notes
+
+- Keep `EXTERNAL_MCP_SERVERS` and `MCP_ACCESS_TOKEN` in Cloudflare Worker secrets.
+- Only configure HTTPS endpoints that you have permission to use.
+- The external bridge is operator-configured and allowlisted; it does not accept arbitrary URLs from visitors.
+- The initial NVD and CISA tools are public, read-only data lookups.
+- Validate remote server identity, terms, and requested scopes before adding it.
+- For a public production deployment, add OAuth-based user authorization and per-client scopes before enabling privileged external services.

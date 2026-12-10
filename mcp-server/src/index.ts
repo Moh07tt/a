@@ -169,7 +169,35 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     );
     const result = await upstream.json() as any;
     const pulseInfo = result.pulse_info ?? {};
-    const pulseRows = Array.isArray(pulseInfo.pulses) ? pulseInfo.pulses : [];
+    const pulseRows = Array.isArray(pulseInfo.pulses) ? [...pulseInfo.pulses] : [];
+    const requestedPulseId = (url.searchParams.get("pulse_id") ?? "").trim();
+    let sourcePulse: any = null;
+    if (requestedPulseId) {
+      if (!/^[a-zA-Z0-9_-]{1,100}$/.test(requestedPulseId)) return apiError("Invalid OTX pulse ID.", 400);
+      try {
+        const pulseResponse = await fetch("https://otx.alienvault.com/api/v1/pulses/" + encodeURIComponent(requestedPulseId), {
+          headers: { Accept: "application/json", "X-OTX-API-KEY": env.OTX_API_KEY },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (pulseResponse.ok) {
+          const detail = await pulseResponse.json() as any;
+          const indicators = Array.isArray(detail.indicators) ? detail.indicators : [];
+          const exactMatch = indicators.some((entry: any) =>
+            String(entry.indicator ?? "").trim().toLowerCase() === indicator.toLowerCase()
+          );
+          if (exactMatch) {
+            sourcePulse = {
+              id: String(detail.id ?? requestedPulseId),
+              name: String(detail.name ?? "OTX pulse").slice(0, 180),
+              created: detail.created ?? null,
+              modified: detail.modified ?? null,
+              link: "https://otx.alienvault.com/pulse/" + encodeURIComponent(String(detail.id ?? requestedPulseId)),
+            };
+            pulseRows.push(detail);
+          }
+        }
+      } catch { /* The general indicator result remains available if pulse detail is unavailable. */ }
+    }
     const pulseMap = new Map<string, any>();
     for (const pulse of pulseRows) {
       const name = String(pulse.name ?? "OTX pulse").trim().slice(0, 180);
@@ -186,13 +214,14 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
           existing.created = pulse.created ?? existing.created;
         }
       } else {
-        pulseMap.set(key, { name, created: pulse.created ?? null, modified: pulse.modified ?? null, malwareFamilies: [...new Set(families)].slice(0, 5), tags: [...new Set(tags)].slice(0, 8) });
+        pulseMap.set(key, { id: String(pulse.id ?? ""), name, created: pulse.created ?? null, modified: pulse.modified ?? null, link: pulse.id ? "https://otx.alienvault.com/pulse/" + encodeURIComponent(String(pulse.id)) : null, malwareFamilies: [...new Set(families)].slice(0, 5), tags: [...new Set(tags)].slice(0, 8) });
       }
     }
     const cleanPulses = [...pulseMap.values()].sort((a, b) =>
       (Date.parse(String(b.modified ?? b.created ?? "")) || 0) - (Date.parse(String(a.modified ?? a.created ?? "")) || 0)
     ).slice(0, 5);
-    return apiJson({ data: { indicator, type, pulseCount: Number(pulseInfo.count ?? pulseRows.length), uniquePulseCount: pulseMap.size, pulses: cleanPulses, reputation: result.reputation ?? null, validation: Array.isArray(result.validation) ? result.validation.slice(0, 10) : [], source: "AlienVault OTX", note: "A pulse match indicates threat-intelligence reporting, not proof that a system is compromised." }, meta: { source: "AlienVault OTX", retrievedAt: new Date().toISOString() } });
+    const reported = pulseMap.size > 0 || Boolean(sourcePulse);
+    return apiJson({ data: { indicator, type, classification: reported ? "reported_in_threat_intelligence" : "no_match_found", classificationBasis: reported ? "At least one OTX pulse reports this indicator." : "No related pulse was returned by this OTX lookup.", pulseCount: Math.max(Number(pulseInfo.count ?? 0), pulseMap.size), uniquePulseCount: pulseMap.size, sourcePulse, pulses: cleanPulses, reputation: result.reputation ?? null, validation: Array.isArray(result.validation) ? result.validation.slice(0, 10) : [], source: "AlienVault OTX", note: "A pulse match indicates threat-intelligence reporting, not proof that a system is compromised. No match does not prove an indicator is safe." }, meta: { source: "AlienVault OTX", retrievedAt: new Date().toISOString() } });
   }
   if (path === "/api/v1/health") {
     return apiJson({

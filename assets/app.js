@@ -280,6 +280,8 @@ function setActiveTab(name){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",event=>{
+  const cveButton=event.target.closest("[data-cve]");
+  if(cveButton){event.preventDefault();showCveDetails(cveButton.dataset.cve);return;}
   const tab=event.target.closest("[data-tab]");
   if(tab){event.preventDefault();setActiveTab(tab.dataset.tab);return;}
   const link=event.target.closest(".sidebar .nav-link");
@@ -464,7 +466,7 @@ $("liveRefreshBtn").addEventListener("click",loadKev);
 $("searchInput").addEventListener("input",renderTable);
 $("vendorFilter").addEventListener("change",renderTable);
 $("ransomwareFilter").addEventListener("change",renderTable);
-$("kevTable").addEventListener("click",e=>{const button=e.target.closest("[data-cve]");if(button)showCveDetails(button.dataset.cve);});
+
 $("closeCveModal").addEventListener("click",closeCveModal);
 $("cveModal").addEventListener("click",e=>{if(e.target.hasAttribute("data-close-cve"))closeCveModal();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCveModal();});

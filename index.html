@@ -42,10 +42,10 @@
         <a class="nav-link" href="#iraq-watch"><span>🇮🇶</span><span data-i18n="iraqWatch">Iraq Cyber Watch</span></a>
         <a class="nav-link" href="#methodology"><span>▤</span><span data-i18n="methodology">Methodology</span></a>
       </nav>
-      <div class="social-links" aria-label="Social media">
-        <a href="https://www.instagram.com/3i3_tt/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><span class="social-mark">◎</span><span>Instagram</span></a>
-        <a href="https://www.facebook.com/share/19VBGgcsnj/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><span class="social-mark">f</span><span>Facebook</span></a>
-        <a href="https://t.me/QI19QI" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><span class="social-mark">➤</span><span>Telegram</span></a>
+      <div class="social-links" aria-label="Social media" data-i18n-aria="socialMedia">
+        <a href="https://www.instagram.com/3i3_tt/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><span class="social-mark">◎</span><span data-i18n="instagram">Instagram</span></a>
+        <a href="https://www.facebook.com/share/19VBGgcsnj/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><span class="social-mark">f</span><span data-i18n="facebook">Facebook</span></a>
+        <a href="https://t.me/QI19QI" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram"><span class="social-mark">➤</span><span data-i18n="telegram">Telegram</span></a>
       </div>
       <div class="sidebar-bottom">
         <div class="status-card"><span class="pulse"></span><div><b data-i18n="systemOperational">System operational</b><small data-i18n="publicFeeds">Public data feeds</small></div></div>
@@ -293,8 +293,8 @@
 </section></div>
 <div class="tab-panel" data-tab-panel="cve-intelligence" id="panel-cve-intelligence" role="tabpanel" aria-labelledby="tab-cve-intelligence" tabindex="0" aria-hidden="true"><section class="panel compact-panel intelligence-panel"><div class="panel-heading"><div><span class="eyebrow" data-i18n="cveIntelEyebrow">CVE INTELLIGENCE</span><h2 data-i18n="cveIntelTitle">Vulnerability intelligence</h2><p data-i18n="cveIntelDesc">Search the CISA exploited-vulnerability catalog and open technical records.</p></div><span class="pill success" data-i18n="publicCatalog">Public catalog</span></div><div class="cve-lookup"><label class="search-box"><span>⌕</span><input id="cveQuickSearch" type="search" placeholder="Enter a CVE ID, e.g. CVE-2024-3400" data-i18n-placeholder="cveQuickPlaceholder"></label><button id="cveQuickOpen" class="outline-button" type="button" data-i18n="lookupCve">Look up CVE</button></div><div id="mcpCveResults" class="mcp-cve-results" aria-live="polite"></div><div class="intel-summary-grid"><article class="notice"><b data-i18n="kevCatalogCount">KEV records loaded</b><span id="cveIntelCount">—</span></article><article class="notice"><b data-i18n="nvdEnrichment">Technical enrichment</b><span data-i18n="nvdEnrichmentText">NVD CVSS scores, descriptions and references load when a CVE record is opened.</span></article></div><button id="openKevTab" class="outline-button" type="button" data-i18n="browseKev">Browse exploited vulnerabilities</button><p class="intel-small-note" data-i18n="cveIntelNote">CISA KEV indicates known exploitation; severity scoring is a separate assessment.</p></section></div><div class="panel visitor-panel"><div><span class="eyebrow" data-i18n="siteVisitors">SITE VISITORS</span><p data-i18n="visitorCounterDescription">Total visits to this platform</p>
           <div id="visitor-count" aria-live="polite" class="visitor-count">Loading visitor count…</div></div>
-        <div class="mobile-social-links"><a href="https://www.instagram.com/3i3_tt/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/share/19VBGgcsnj/" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://t.me/QI19QI" target="_blank" rel="noopener noreferrer">Telegram</a></div>
-        <footer><span>© 2026 Mohammed Al-Safi · Cyber Intelligence</span><span data-i18n="footerDisclaimer">Independent project · Data belongs to its respective publishers.</span><div class="footer-links"><a href="privacy.html" data-i18n="privacyLink">Privacy</a><a href="accessibility.html" data-i18n="accessibilityLink">Accessibility</a><a href="api.html">Developer API / واجهة المطورين</a><a href="https://github.com/Moh07tt/a" target="_blank" rel="noopener noreferrer">GitHub</a></div></footer>
+        <div class="mobile-social-links"><a href="https://www.instagram.com/3i3_tt/" target="_blank" rel="noopener noreferrer" data-i18n="instagram">Instagram</a><a href="https://www.facebook.com/share/19VBGgcsnj/" target="_blank" rel="noopener noreferrer" data-i18n="facebook">Facebook</a><a href="https://t.me/QI19QI" target="_blank" rel="noopener noreferrer" data-i18n="telegram">Telegram</a></div>
+        <footer><span data-i18n="footerCopyright">© 2026 Mohammed Al-Safi · Cyber Intelligence</span><span data-i18n="footerDisclaimer">Independent project · Data belongs to its respective publishers.</span><div class="footer-links"><a href="privacy.html" data-i18n="privacyLink">Privacy</a><a href="accessibility.html" data-i18n="accessibilityLink">Accessibility</a><a href="api.html" data-i18n="developerApi">Developer API</a><a href="https://github.com/Moh07tt/a" target="_blank" rel="noopener noreferrer" data-i18n="github">GitHub</a></div></footer>
       </section>
     </main>
   </div>
@@ -307,7 +307,7 @@
   </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="assets/app.js?v=34"></script>
+  <script src="assets/app.js?v=35"></script>
   <script data-goatcounter="https://mohammedalsafi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   
 </body>

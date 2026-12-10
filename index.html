@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=31">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=32">
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
@@ -98,6 +98,15 @@
           <article class="stat-card"><div class="stat-top"><span data-i18n="criticalItems">Critical severity</span><span class="stat-icon orange">◆</span></div><strong id="criticalCount">—</strong><small data-i18n="fromLoadedCves">From loaded CVE records</small></article>
           <article class="stat-card"><div class="stat-top"><span data-i18n="dataSources">Linked sources</span><span class="stat-icon green">◎</span></div><strong id="sourceCount">4</strong><small data-i18n="publicSources">Sources listed in this dashboard</small></article>
         </div>
+        <section class="panel live-priority-panel" aria-labelledby="livePriorityTitle">
+          <div class="panel-heading">
+            <div><span class="eyebrow" data-i18n="livePriorityEyebrow">LIVE THREAT UPDATES</span><h2 id="livePriorityTitle" data-i18n="livePriorityTitle">Latest exploited vulnerabilities</h2><p data-i18n="livePriorityDescription">Latest CISA KEV additions with CVSS enrichment from NIST NVD when available.</p></div>
+            <span class="pill success"><span class="pulse"></span> <span data-i18n="liveFeed">Live feed</span></span>
+          </div>
+          <div class="live-priority-meta"><span><b data-i18n="catalogUpdated">Catalog updated</b>: <time id="priorityCatalogUpdated">—</time></span><span><b data-i18n="checkedAt">Checked</b>: <time id="priorityCheckedAt">—</time></span></div>
+          <div id="livePriorityList" class="live-priority-list"><div class="loading-cell"><span class="spinner"></span><span data-i18n="loadingIntel">Loading intelligence feed…</span></div></div>
+          <div class="live-priority-sources"><span data-i18n="dataSourcesLabel">Sources</span>: <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA KEV</a> · <a href="https://nvd.nist.gov/" target="_blank" rel="noopener noreferrer">NIST NVD</a></div>
+        </section>
         </div>
 
         <div class="tab-panel" data-tab-panel="vulnerabilities" id="panel-vulnerabilities" role="tabpanel" aria-labelledby="tab-vulnerabilities" tabindex="0" aria-hidden="true"><section id="vulnerabilities" class="panel">
@@ -307,7 +316,7 @@
   </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="assets/app.js?v=36"></script>
+  <script src="assets/app.js?v=37"></script>
   <script data-goatcounter="https://mohammedalsafi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   
 </body>

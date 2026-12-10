@@ -653,7 +653,36 @@ $("iocClearBtn")?.addEventListener("click",()=>{localStorage.removeItem("msa-ioc
 $("iocWatchlist")?.addEventListener("click",e=>{const b=e.target.closest("[data-ioc-remove]");if(!b)return;let items=[];try{items=JSON.parse(localStorage.getItem("msa-ioc-watchlist")||"[]");}catch{}items.splice(Number(b.dataset.iocRemove),1);localStorage.setItem("msa-ioc-watchlist",JSON.stringify(items));renderIocWatchlist();});
 renderIocWatchlist();
 
+
+async function loadOtxStatus(){
+ const state=$("otxState"),summary=$("otxSummary");
+ if(state){state.className="source-state";state.innerHTML='<i class="muted-dot"></i><span>'+(lang==="ar"?"جارٍ الاتصال":"Connecting")+'</span>';}
+ if(summary){summary.replaceChildren();const b=document.createElement("b");b.textContent="AlienVault OTX";const s=document.createElement("span");s.textContent=lang==="ar"?"جارٍ جلب حالة مصدر التهديدات…":"Checking threat-intelligence source…";summary.append(b,s);}
+ try{
+  const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/otx/status",{headers:{Accept:"application/json"},cache:"no-store"});
+  const payload=await response.json();
+  if(!response.ok||!payload.data?.connected)throw new Error(payload.error?.message||("HTTP "+response.status));
+  const d=payload.data;
+  if(state){state.className="source-state";state.innerHTML='<i></i><span>'+(lang==="ar"?"متصل":"Connected")+'</span>';}
+  if(summary){
+   summary.replaceChildren();
+   const b=document.createElement("b");b.textContent=lang==="ar"?"AlienVault OTX متصل":"AlienVault OTX connected";
+   const s=document.createElement("span");
+   s.textContent=lang==="ar"
+    ? "اشتراكات النبضات: "+Number(d.pulseCount||0).toLocaleString("ar")+" · المؤشرات المتاحة ضمن النتائج: "+Number(d.indicatorCount||0).toLocaleString("ar")
+    : "Subscribed pulses: "+Number(d.pulseCount||0).toLocaleString()+" · Indicators represented in returned pulses: "+Number(d.indicatorCount||0).toLocaleString();
+   summary.append(b,s);
+   if(d.latestUpdated){const small=document.createElement("small");small.textContent=(lang==="ar"?"آخر تحديث للمصدر: ":"Latest source update: ")+new Date(d.latestUpdated).toLocaleString(getDisplayLocale());summary.append(small);}
+  }
+ }catch(error){
+  if(state){state.className="source-state key-state";state.innerHTML='<i class="muted-dot"></i><span>'+(lang==="ar"?"غير متصل":"Unavailable")+'</span>';}
+  if(summary){summary.replaceChildren();const b=document.createElement("b");b.textContent="AlienVault OTX";const s=document.createElement("span");s.textContent=lang==="ar"?"لم يكتمل الربط بعد. أضف OTX_API_KEY كسرّ في Cloudflare Worker.":"Not connected yet. Add OTX_API_KEY as a Cloudflare Worker secret.";summary.append(b,s);}
+  console.warn("AlienVault OTX status unavailable",error);
+ }
+}
+
 applyLanguage();
+loadOtxStatus();
 loadGlobalThreats();
 loadIraqAdvisories();
 const initialTab=location.hash.slice(1);

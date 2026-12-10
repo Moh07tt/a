@@ -67,14 +67,14 @@ const translations = {
   }
 };
 Object.assign(translations.en,{
-  siteVisitors:"SITE VISITORS",visitorCounterDescription:"Total visits to this platform",
+  socialMedia:"Social media",siteVisitors:"SITE VISITORS",visitorCounterDescription:"Total visits to this platform",
   visitorLoading:"Loading visitor count…",visitorError:"Visitor count is temporarily unavailable — open statistics",
   visitorTotal:"Total visits",visitorUpdated:"Updated via GoatCounter",
   developerApi:"Developer API",github:"GitHub",instagram:"Instagram",facebook:"Facebook",telegram:"Telegram",
   footerCopyright:"© 2026 Mohammed Al-Safi · Cyber Intelligence"
 });
 Object.assign(translations.ar,{
-  siteVisitors:"زوار المنصة",visitorCounterDescription:"إجمالي الزيارات إلى هذه المنصة",
+  socialMedia:"وسائل التواصل الاجتماعي",siteVisitors:"زوار المنصة",visitorCounterDescription:"إجمالي الزيارات إلى هذه المنصة",
   visitorLoading:"جارٍ تحميل عدد الزيارات…",visitorError:"عدد الزيارات غير متاح مؤقتاً — افتح لوحة الإحصائيات",
   visitorTotal:"إجمالي الزيارات",visitorUpdated:"محدّث عبر GoatCounter",
   developerApi:"واجهة المطورين",github:"GitHub",instagram:"Instagram",facebook:"Facebook",telegram:"Telegram",

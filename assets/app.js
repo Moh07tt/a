@@ -387,6 +387,7 @@ async function loadKev(){
     $("cisaState").innerHTML=`<i></i><span>${t("cisaConnected")}</span>`;
     renderTable();
     loadGlobalThreats();
+    showToast(t("loaded"));
   }catch(err){
     console.error("KEV feed load failed:",err);
     $("feedStatus").textContent="● Unavailable";

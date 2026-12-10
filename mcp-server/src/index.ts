@@ -169,7 +169,30 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     );
     const result = await upstream.json() as any;
     const pulseInfo = result.pulse_info ?? {};
-    return apiJson({ data: { indicator, type, pulseCount: Number(pulseInfo.count ?? 0), pulses: Array.isArray(pulseInfo.pulses) ? pulseInfo.pulses.slice(0, 5).map((pulse: any) => ({ name: String(pulse.name ?? "OTX pulse").slice(0, 180), created: pulse.created ?? null, modified: pulse.modified ?? null, malwareFamilies: Array.isArray(pulse.malware_families) ? pulse.malware_families.slice(0, 5).map((item: any) => typeof item === "string" ? item : String(item?.name ?? item?.display_name ?? item?.value ?? "" )).filter(Boolean) : [], tags: Array.isArray(pulse.tags) ? pulse.tags.slice(0, 8).map((item: any) => typeof item === "string" ? item : String(item?.name ?? item?.display_name ?? item?.value ?? "")).filter(Boolean) : [] })) : [], reputation: result.reputation ?? null, validation: Array.isArray(result.validation) ? result.validation.slice(0, 10) : [], source: "AlienVault OTX", note: "A pulse match indicates threat-intelligence reporting, not proof that a system is compromised." }, meta: { source: "AlienVault OTX", retrievedAt: new Date().toISOString() } });
+    const pulseRows = Array.isArray(pulseInfo.pulses) ? pulseInfo.pulses : [];
+    const pulseMap = new Map<string, any>();
+    for (const pulse of pulseRows) {
+      const name = String(pulse.name ?? "OTX pulse").trim().slice(0, 180);
+      const key = String(pulse.id ?? name).trim().toLowerCase();
+      const toText = (item: any) => typeof item === "string" ? item : String(item?.name ?? item?.display_name ?? item?.value ?? "");
+      const families = (Array.isArray(pulse.malware_families) ? pulse.malware_families : []).map(toText).filter(Boolean);
+      const tags = (Array.isArray(pulse.tags) ? pulse.tags : []).map(toText).filter(Boolean);
+      const existing = pulseMap.get(key);
+      if (existing) {
+        existing.malwareFamilies = [...new Set([...existing.malwareFamilies, ...families])].slice(0, 5);
+        existing.tags = [...new Set([...existing.tags, ...tags])].slice(0, 8);
+        if ((Date.parse(String(pulse.modified ?? "")) || 0) > (Date.parse(String(existing.modified ?? "")) || 0)) {
+          existing.modified = pulse.modified ?? null;
+          existing.created = pulse.created ?? existing.created;
+        }
+      } else {
+        pulseMap.set(key, { name, created: pulse.created ?? null, modified: pulse.modified ?? null, malwareFamilies: [...new Set(families)].slice(0, 5), tags: [...new Set(tags)].slice(0, 8) });
+      }
+    }
+    const cleanPulses = [...pulseMap.values()].sort((a, b) =>
+      (Date.parse(String(b.modified ?? b.created ?? "")) || 0) - (Date.parse(String(a.modified ?? a.created ?? "")) || 0)
+    ).slice(0, 5);
+    return apiJson({ data: { indicator, type, pulseCount: Number(pulseInfo.count ?? pulseRows.length), uniquePulseCount: pulseMap.size, pulses: cleanPulses, reputation: result.reputation ?? null, validation: Array.isArray(result.validation) ? result.validation.slice(0, 10) : [], source: "AlienVault OTX", note: "A pulse match indicates threat-intelligence reporting, not proof that a system is compromised." }, meta: { source: "AlienVault OTX", retrievedAt: new Date().toISOString() } });
   }
   if (path === "/api/v1/health") {
     return apiJson({

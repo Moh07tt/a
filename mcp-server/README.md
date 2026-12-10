@@ -83,3 +83,10 @@ Responses are JSON. Successful responses include a `data` object or array and a 
 The REST API is part of this Worker source. Deploy from the `mcp-server` directory using the existing Cloudflare Worker account and project. The Wrangler name is aligned with the existing `mohammed-al-safi-mcp` Worker. After deployment, test `/api/v1/health` before using the other endpoints. Keep any Worker secrets configured in Cloudflare; never put them in this repository.
 
 For Git-connected Cloudflare Workers Builds in this repository, set the root directory to `mcp-server` and the deploy command to `npx wrangler deploy`. Keep the existing `/mcp` route intact when updating the Worker.
+
+
+## AlienVault OTX integration | ربط AlienVault OTX
+
+The Worker exposes `GET /api/v1/otx/status`. It reads the OTX API key only from the Cloudflare Worker secret named `OTX_API_KEY`, calls the subscribed-pulses endpoint with the `X-OTX-API-KEY` header, and returns aggregate connection and pulse statistics only. It does not expose the API key or individual subscription records.
+
+Configure the secret in Cloudflare Dashboard → Workers & Pages → `mohammed-al-safi-mcp` → Settings → Variables and Secrets → Add → Secret, name it `OTX_API_KEY`, and paste a newly rotated OTX key. Do not use a key that has been posted in chat or committed to source control. Redeploy the Worker after committing this update if Cloudflare does not auto-deploy it.

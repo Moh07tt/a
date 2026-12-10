@@ -94,6 +94,50 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     });
   }
 
+  if (path === "/api/v1/otx/indicators") {
+    if (!env.OTX_API_KEY) return apiError("AlienVault OTX is not configured.", 503);
+    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
+    const upstream = await fetch("https://otx.alienvault.com/api/v1/pulses/subscribed?limit=10", {
+      headers: { Accept: "application/json", "X-OTX-API-KEY": env.OTX_API_KEY },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!upstream.ok) return apiError("AlienVault OTX request failed.", upstream.status === 401 || upstream.status === 403 ? 502 : 503, { upstreamStatus: upstream.status });
+    const payload = await upstream.json() as any;
+    const pulses = Array.isArray(payload.results) ? payload.results : Array.isArray(payload.pulses) ? payload.pulses : [];
+    const rows: any[] = [];
+    for (const pulse of pulses.slice(0, 10)) {
+      let indicators = Array.isArray(pulse.indicators) ? pulse.indicators : [];
+      if (!indicators.length && pulse.id) {
+        try {
+          const detailResponse = await fetch("https://otx.alienvault.com/api/v1/pulses/" + encodeURIComponent(String(pulse.id)), {
+            headers: { Accept: "application/json", "X-OTX-API-KEY": env.OTX_API_KEY },
+            signal: AbortSignal.timeout(8000),
+          });
+          if (detailResponse.ok) {
+            const detail = await detailResponse.json() as any;
+            indicators = Array.isArray(detail.indicators) ? detail.indicators : [];
+          }
+        } catch { /* Keep the pulse even if its optional detail request fails. */ }
+      }
+      for (const indicator of indicators) {
+        rows.push({
+          type: String(indicator.type ?? "unknown"),
+          indicator: String(indicator.indicator ?? ""),
+          title: String(pulse.name ?? pulse.author_name ?? "OTX pulse"),
+          description: String(indicator.description ?? pulse.description ?? "").slice(0, 500),
+          created: indicator.created ?? pulse.created ?? null,
+          pulseId: String(pulse.id ?? ""),
+          source: "AlienVault OTX",
+        });
+      }
+    }
+    const unique = [...new Map(rows.filter(row => row.indicator).map(row => [row.type + ":" + row.indicator, row])).values()];
+    return apiJson({
+      data: unique.slice(0, limit),
+      meta: { returned: Math.min(unique.length, limit), totalCollected: unique.length, pulsesChecked: pulses.length, source: "AlienVault OTX", retrievedAt: new Date().toISOString() }
+    });
+  }
+
   if (path === "/api/v1/health") {
     return apiJson({
       name: "Mohammed Al-Safi Cyber Intelligence API",

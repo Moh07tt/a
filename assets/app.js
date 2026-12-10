@@ -697,7 +697,26 @@ async function loadOtxIndicators(){
    const row=document.createElement("article");row.className="otx-indicator-row";
    const value=document.createElement("code");value.textContent=String(item.indicator||"");
    const detail=document.createElement("span");detail.textContent=String(item.type||"unknown")+" · "+String(item.title||"OTX pulse");
-   row.append(value,detail);list.append(row);
+   const actions=document.createElement("div");actions.className="otx-indicator-actions";
+   const analyze=document.createElement("button");analyze.type="button";analyze.className="outline-button";analyze.textContent=lang==="ar"?"تحليل المؤشر":"Analyze indicator";
+   const result=document.createElement("div");result.className="otx-analysis-result";result.hidden=true;result.setAttribute("aria-live","polite");
+   analyze.addEventListener("click",async()=>{
+    analyze.disabled=true;analyze.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";result.hidden=false;result.textContent=lang==="ar"?"جارٍ الاستعلام من OTX…":"Querying OTX…";
+    try{
+     const query=new URLSearchParams({type:String(item.type||""),indicator:String(item.indicator||"")});
+     const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/otx/analyze?"+query.toString(),{headers:{Accept:"application/json"},cache:"no-store"});
+     const data=await response.json();
+     if(!response.ok||!data.data)throw new Error(data.error?.message||("HTTP "+response.status));
+     const d=data.data;result.replaceChildren();
+     const heading=document.createElement("b");heading.textContent=lang==="ar"?"نتيجة تحليل OTX":"OTX analysis";
+     const count=document.createElement("span");count.textContent=(lang==="ar"?"عدد نبضات التهديد المرتبطة: ":"Related threat pulses: ")+Number(d.pulseCount||0).toLocaleString(getDisplayLocale());result.append(heading,count);
+     if(Array.isArray(d.pulses)&&d.pulses.length){const ul=document.createElement("ul");d.pulses.forEach(p=>{const li=document.createElement("li");li.textContent=String(p.name||"OTX pulse")+(p.malwareFamilies?.length?" · "+p.malwareFamilies.join(", "):"");ul.append(li);});result.append(ul);}
+     else{const none=document.createElement("span");none.textContent=lang==="ar"?"لا توجد نبضات مرتبطة أعادها OTX لهذا المؤشر.":"OTX returned no related pulses for this indicator.";result.append(none);}
+     const caveat=document.createElement("small");caveat.textContent=lang==="ar"?"هذه معلومات استخباراتية وليست دليلاً قاطعاً على اختراق جهاز.":"Threat-intelligence context only; not proof of device compromise.";result.append(caveat);
+    }catch(error){result.textContent=(lang==="ar"?"تعذر التحليل: ":"Analysis unavailable: ")+String(error.message||error);}
+    finally{analyze.disabled=false;analyze.textContent=lang==="ar"?"إعادة التحليل":"Analyze again";}
+   });
+   actions.append(analyze);row.append(value,detail,actions,result);list.append(row);
   });
   node.append(list);
  }catch(error){node.replaceChildren();node.append(b);const message=document.createElement("span");message.textContent=lang==="ar"?"تعذر جلب مؤشرات OTX حالياً؛ تحقق من نشر Worker وصلاحية المفتاح.":"Could not retrieve OTX indicators. Check Worker deployment and API key permissions.";node.append(message);console.warn("OTX indicators unavailable",error);}

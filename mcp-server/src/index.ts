@@ -138,6 +138,20 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     });
   }
 
+  if (path === "/api/v1/otx/analyze") {
+    if (!env.OTX_API_KEY) return apiError("AlienVault OTX is not configured.", 503);
+    const type = (url.searchParams.get("type") ?? "").trim();
+    const indicator = (url.searchParams.get("indicator") ?? "").trim();
+    const allowedTypes = new Set(["IPv4", "IPv6", "domain", "hostname", "URL", "URI", "FileHash-MD5", "FileHash-SHA1", "FileHash-SHA256", "email", "CIDR", "Mutex", "FilePath", "imphash", "PEHash", "JA3"]);
+    if (!allowedTypes.has(type)) return apiError("Unsupported OTX indicator type.", 400);
+    if (!indicator || indicator.length > 512 || indicator.includes("/") || indicator.includes("\\") || indicator.includes("\n")) return apiError("Invalid indicator value.", 400);
+    const upstreamUrl = "https://otx.alienvault.com/api/v1/indicators/" + encodeURIComponent(type) + "/" + encodeURIComponent(indicator) + "/general";
+    const upstream = await fetch(upstreamUrl, { headers: { Accept: "application/json", "X-OTX-API-KEY": env.OTX_API_KEY }, signal: AbortSignal.timeout(12000) });
+    if (!upstream.ok) return apiError("OTX analysis is temporarily unavailable.", upstream.status === 404 ? 404 : 502, { upstreamStatus: upstream.status });
+    const result = await upstream.json() as any;
+    const pulseInfo = result.pulse_info ?? {};
+    return apiJson({ data: { indicator, type, pulseCount: Number(pulseInfo.count ?? 0), pulses: Array.isArray(pulseInfo.pulses) ? pulseInfo.pulses.slice(0, 5).map((pulse: any) => ({ name: String(pulse.name ?? "OTX pulse").slice(0, 180), created: pulse.created ?? null, modified: pulse.modified ?? null, malwareFamilies: Array.isArray(pulse.malware_families) ? pulse.malware_families.slice(0, 5) : [], tags: Array.isArray(pulse.tags) ? pulse.tags.slice(0, 8) : [] })) : [], reputation: result.reputation ?? null, validation: Array.isArray(result.validation) ? result.validation.slice(0, 10) : [], source: "AlienVault OTX", note: "A pulse match indicates threat-intelligence reporting, not proof that a system is compromised." }, meta: { source: "AlienVault OTX", retrievedAt: new Date().toISOString() } });
+  }
   if (path === "/api/v1/health") {
     return apiJson({
       name: "Mohammed Al-Safi Cyber Intelligence API",

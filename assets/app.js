@@ -693,7 +693,17 @@ async function loadOtxIndicators(){
   if(!payload.data.length){const empty=document.createElement("span");empty.textContent=lang==="ar"?"اتصال OTX يعمل، لكن لم تُرجع النبضات العشر الأخيرة مؤشرات قابلة للعرض.":"OTX is connected, but the latest ten subscribed pulses returned no displayable indicators.";node.append(empty);return;}
   const meta=document.createElement("small");meta.textContent=lang==="ar"?"تم جلب "+Number(payload.meta?.returned||payload.data.length).toLocaleString("ar")+" مؤشراً من "+Number(payload.meta?.pulsesChecked||0).toLocaleString("ar")+" نبضات.":"Loaded "+Number(payload.meta?.returned||payload.data.length).toLocaleString()+" indicators from "+Number(payload.meta?.pulsesChecked||0).toLocaleString()+" pulses.";node.append(meta);
   const list=document.createElement("div");list.className="otx-indicator-list";
+  const uniqueIndicators=new Map();
   payload.data.forEach(item=>{
+   const key=String(item.type||"unknown").trim().toLowerCase()+":"+String(item.indicator||"").trim().toLowerCase();
+   const previous=uniqueIndicators.get(key);
+   const currentTime=Date.parse(String(item.created||""))||0;
+   const previousTime=Date.parse(String(previous?.created||""))||0;
+   if(!previous||currentTime>=previousTime)uniqueIndicators.set(key,item);
+  });
+  const cleanIndicators=[...uniqueIndicators.values()].sort((a,b)=>(Date.parse(String(b.created||""))||0)-(Date.parse(String(a.created||""))||0));
+  if(payload.meta?.duplicatesRemoved){const dedupeNote=document.createElement("small");dedupeNote.textContent=lang==="ar"?"تم إخفاء "+Number(payload.meta.duplicatesRemoved).toLocaleString("ar")+" مؤشراً مكرراً.":"Hidden "+Number(payload.meta.duplicatesRemoved).toLocaleString()+" duplicate indicators.";node.append(dedupeNote);}
+  cleanIndicators.forEach(item=>{
    const row=document.createElement("article");row.className="otx-indicator-row";
    const value=document.createElement("code");value.textContent=String(item.indicator||"");
    const detail=document.createElement("span");detail.textContent=String(item.type||"unknown")+" · "+String(item.title||"OTX pulse");
@@ -710,7 +720,20 @@ async function loadOtxIndicators(){
      const d=data.data;result.replaceChildren();
      const heading=document.createElement("b");heading.textContent=lang==="ar"?"نتيجة تحليل OTX":"OTX analysis";
      const count=document.createElement("span");count.textContent=(lang==="ar"?"عدد نبضات التهديد المرتبطة: ":"Related threat pulses: ")+Number(d.pulseCount||0).toLocaleString(getDisplayLocale());result.append(heading,count);
-     if(Array.isArray(d.pulses)&&d.pulses.length){const ul=document.createElement("ul");d.pulses.forEach(p=>{const li=document.createElement("li");li.textContent=String(p.name||"OTX pulse")+(p.malwareFamilies?.length?" · "+p.malwareFamilies.join(", "):"");ul.append(li);});result.append(ul);}
+     if(Array.isArray(d.pulses)&&d.pulses.length){
+      const pulseMap=new Map();
+      d.pulses.forEach(p=>{
+       const name=String(p.name||"OTX pulse").trim();
+       const key=name.toLocaleLowerCase();
+       const families=Array.isArray(p.malwareFamilies)?p.malwareFamilies.map(value=>String(value||"").trim()).filter(Boolean):[];
+       const previous=pulseMap.get(key);
+       if(previous)previous.families=[...new Set([...previous.families,...families])];
+       else pulseMap.set(key,{name,families});
+      });
+      const ul=document.createElement("ul");
+      [...pulseMap.values()].forEach(p=>{const li=document.createElement("li");li.textContent=p.name+(p.families.length?" · "+p.families.join(", "):"");ul.append(li);});
+      result.append(ul);
+     }
      else{const none=document.createElement("span");none.textContent=lang==="ar"?"لا توجد نبضات مرتبطة أعادها OTX لهذا المؤشر.":"OTX returned no related pulses for this indicator.";result.append(none);}
      const caveat=document.createElement("small");caveat.textContent=lang==="ar"?"هذه معلومات استخباراتية وليست دليلاً قاطعاً على اختراق جهاز.":"Threat-intelligence context only; not proof of device compromise.";result.append(caveat);
     }catch(error){result.textContent=(lang==="ar"?"تعذر التحليل: ":"Analysis unavailable: ")+String(error.message||error);}

@@ -254,10 +254,65 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     const entry = payload.vulnerabilities?.[0]?.cve;
     if (!entry) return apiError("CVE record not found.", 404);
     const description = (entry.descriptions ?? []).find((item: any) => item.lang === "en")?.value ?? "";
-    const metric = entry.metrics?.cvssMetricV40?.[0]?.cvssData ??
-      entry.metrics?.cvssMetricV31?.[0]?.cvssData ??
-      entry.metrics?.cvssMetricV30?.[0]?.cvssData ??
-      entry.metrics?.cvssMetricV2?.[0]?.cvssData;
+    const metricRecord = entry.metrics?.cvssMetricV40?.[0] ??
+      entry.metrics?.cvssMetricV31?.[0] ??
+      entry.metrics?.cvssMetricV30?.[0] ??
+      entry.metrics?.cvssMetricV2?.[0] ?? null;
+    const metric = metricRecord?.cvssData ?? null;
+    const weaknesses = (entry.weaknesses ?? []).flatMap((item: any) =>
+      (item.description ?? []).map((description: any) => description.value).filter(Boolean)
+    );
+    const affected: any[] = [];
+    const collectAffected = (node: any) => {
+      if (!node || typeof node !== "object") return;
+      if (Array.isArray(node)) { node.forEach(collectAffected); return; }
+      if (Array.isArray(node.cpeMatch)) {
+        for (const match of node.cpeMatch) {
+          if (match.vulnerable && match.criteria) affected.push({
+            criteria: match.criteria,
+            versionStartIncluding: match.versionStartIncluding ?? null,
+            versionStartExcluding: match.versionStartExcluding ?? null,
+            versionEndIncluding: match.versionEndIncluding ?? null,
+            versionEndExcluding: match.versionEndExcluding ?? null,
+          });
+        }
+      }
+      Object.values(node).forEach((value: any) => {
+        if (value && typeof value === "object") collectAffected(value);
+      });
+    };
+    collectAffected(entry.configurations);
+    const references = (entry.references ?? [])
+      .filter((item: any) => typeof item.url === "string" && /^https?:\/\//i.test(item.url))
+      .slice(0, 12)
+      .map((item: any) => ({ url: item.url, source: item.source ?? null, tags: item.tags ?? [] }));
+    let kev: any = null;
+    try {
+      const kevResponse = await fetch(CISA_KEV, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(8000),
+        cf: { cacheTtl: API_CACHE_SECONDS, cacheEverything: true },
+      } as RequestInit);
+      if (kevResponse.ok) {
+        const catalog = await kevResponse.json() as any;
+        const match = (catalog.vulnerabilities ?? []).find((item: any) =>
+          String(item.cveID ?? "").toUpperCase() === String(entry.id).toUpperCase()
+        );
+        if (match) kev = {
+          listed: true,
+          dateAdded: match.dateAdded ?? null,
+          dueDate: match.dueDate ?? null,
+          vendorProject: match.vendorProject ?? null,
+          product: match.product ?? null,
+          vulnerabilityName: match.vulnerabilityName ?? null,
+          requiredAction: match.requiredAction ?? null,
+          knownRansomwareCampaignUse: match.knownRansomwareCampaignUse ?? null,
+          notes: match.notes ?? null,
+          catalogVersion: catalog.catalogVersion ?? null,
+        };
+        else kev = { listed: false, catalogVersion: catalog.catalogVersion ?? null };
+      }
+    } catch { /* NVD details remain available if the optional CISA enrichment is unavailable. */ }
     return apiJson({
       data: {
         id: entry.id,
@@ -265,11 +320,21 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         lastModified: entry.lastModified,
         status: entry.vulnStatus,
         description,
-        cvss: metric ? { version: metric.version, score: metric.baseScore, severity: metric.baseSeverity } : null,
+        cvss: metric ? {
+          version: metric.version,
+          score: metric.baseScore,
+          severity: metric.baseSeverity ?? metricRecord?.baseSeverity ?? null,
+          vector: metric.vectorString ?? null,
+          source: metricRecord?.source ?? null,
+        } : null,
+        weaknesses: [...new Set(weaknesses)].slice(0, 12),
+        affected: affected.slice(0, 30),
+        references,
+        kev,
         source: "NIST National Vulnerability Database",
         url: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(entry.id)}`,
       },
-      meta: { apiVersion: API_VERSION, retrievedAt: new Date().toISOString() },
+      meta: { apiVersion: API_VERSION, retrievedAt: new Date().toISOString(), enrichmentSources: ["NIST NVD", "CISA KEV"] },
     });
   }
 

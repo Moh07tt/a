@@ -102,6 +102,10 @@ The interface includes skip navigation, keyboard-operable tabs, visible focus, r
 Search engines can discover the main page and public policy pages through `robots.txt` and `sitemap.xml`. The supported interface languages are currently Arabic and English; English is the fallback for other browser languages.
 
 
+## Public developer API | واجهة API العامة
+
+The separate Cloudflare Worker includes a public, read-only REST API v1 for NIST NVD CVE lookups and the CISA KEV catalog. Public API documentation, endpoint examples, response format, and deployment instructions are in [mcp-server/README.md](mcp-server/README.md#public-rest-api-v1). The API is served from the Worker host and is separate from the static Pages website.
+
 ## Remote MCP server | خادم MCP
 
 A separate Cloudflare Worker project is available in `mcp-server/`. It exposes read-only defensive-intelligence tools over Streamable HTTP:

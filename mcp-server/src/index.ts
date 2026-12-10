@@ -66,7 +66,7 @@ function apiError(message: string, status: number, details?: unknown) {
 }
 
 function validCveId(value: string) {
-  return /^CVE-\\d{4}-\\d{4,}$/i.test(value);
+  return /^CVE-\d{4}-\d{4,}$/i.test(value);
 }
 
 async function handlePublicApi(request: Request): Promise<Response> {
@@ -74,7 +74,7 @@ async function handlePublicApi(request: Request): Promise<Response> {
   if (request.method !== "GET") return apiError("Method not allowed. Use GET.", 405);
 
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/api/v1/health") {
     return apiJson({
       name: "Mohammed Al-Safi Cyber Intelligence API",

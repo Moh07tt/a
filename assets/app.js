@@ -66,6 +66,20 @@ const translations = {
     noResults:"لا توجد نتائج مطابقة.", records:"سجلات", cisaConnected:"متصل", cisaFailed:"غير متاح", allCampaigns:"كل مؤشرات الحملات", ransomwareYes:"استخدام الفدية: معروف", ransomwareNo:"لم يُذكر استخدام الفدية", ransomwareUse:"استخدام برمجيات الفدية", requiredAction:"الإجراء المطلوب", ransomwareKnown:"مذكور", ransomwareUnknown:"غير مذكور", actionUnavailable:"لم يحدد إجراء"
   }
 };
+Object.assign(translations.en,{
+  siteVisitors:"SITE VISITORS",visitorCounterDescription:"Total visits to this platform",
+  visitorLoading:"Loading visitor count…",visitorError:"Visitor count is temporarily unavailable — open statistics",
+  visitorTotal:"Total visits",visitorUpdated:"Updated via GoatCounter",
+  developerApi:"Developer API",github:"GitHub",instagram:"Instagram",facebook:"Facebook",telegram:"Telegram",
+  footerCopyright:"© 2026 Mohammed Al-Safi · Cyber Intelligence"
+});
+Object.assign(translations.ar,{
+  siteVisitors:"زوار المنصة",visitorCounterDescription:"إجمالي الزيارات إلى هذه المنصة",
+  visitorLoading:"جارٍ تحميل عدد الزيارات…",visitorError:"عدد الزيارات غير متاح مؤقتاً — افتح لوحة الإحصائيات",
+  visitorTotal:"إجمالي الزيارات",visitorUpdated:"محدّث عبر GoatCounter",
+  developerApi:"واجهة المطورين",github:"GitHub",instagram:"Instagram",facebook:"Facebook",telegram:"Telegram",
+  footerCopyright:"© 2026 محمد الصافي · الاستخبارات السيبرانية"
+});
 translations.en.threatType="Threat type";translations.ar.threatType="نوع التهديد";
 translations.en.severitySignal="Severity signal";translations.ar.severitySignal="مؤشر الخطورة";
 translations.en.infrastructure="Critical infrastructure";translations.ar.infrastructure="بنية تحتية حيوية";
@@ -778,7 +792,7 @@ loadKev();
 (function () {
   var target = document.querySelector('#visitor-count');
   if (!target) return;
-  target.textContent = 'جارٍ تحميل عدد الزيارات…';
+  target.textContent = t('visitorLoading');
   target.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:116px;width:100%;box-sizing:border-box;padding:20px 16px;border:1px solid #29435f;border-radius:16px;background:linear-gradient(145deg,#17263a,#0d1929);color:#9fb5d2;text-align:center;overflow:hidden;';
   fetch('https://mohammedalsafi.goatcounter.com/counter/TOTAL.json', { credentials: 'omit', cache: 'no-store' })
     .then(function (response) {
@@ -787,18 +801,18 @@ loadKev();
     })
     .then(function (data) {
       var label = document.createElement('span');
-      label.textContent = 'إجمالي الزيارات';
+      label.textContent = t('visitorTotal');
       label.style.cssText = 'font-size:14px;color:#9fb5d2;letter-spacing:.3px;';
       var number = document.createElement('strong');
       number.textContent = data.count || '0';
       number.style.cssText = 'display:block;font-size:clamp(34px,7vw,48px);line-height:1.15;font-weight:800;letter-spacing:1px;color:#f2f7ff;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(80,170,255,.22);';
       var source = document.createElement('span');
-      source.textContent = 'محدّث عبر GoatCounter';
+      source.textContent = t('visitorUpdated');
       source.style.cssText = 'font-size:11px;color:#7189a8;';
       target.replaceChildren(label, number, source);
     })
     .catch(function (error) {
-      target.textContent = 'تعذّر تحميل العدد الآن — افتح لوحة الإحصائيات';
+      target.textContent = t('visitorError');
       console.warn('GoatCounter count unavailable', error);
     });
 })();

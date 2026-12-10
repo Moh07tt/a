@@ -159,7 +159,7 @@ function createServer(env: Env) {
       if (!env.MCP_ACCESS_TOKEN) {
         return textResult({ error: "External MCP bridge is disabled until the operator configures MCP_ACCESS_TOKEN." });
       }
-      const auth = extra?.requestInfo?.headers?.get("authorization") ?? "";
+      const auth = (extra as any)?.http?.req?.headers?.get("authorization") ?? "";
       if (auth !== `Bearer ${env.MCP_ACCESS_TOKEN}`) {
         return textResult({ error: "Unauthorized. Supply the platform MCP access token." });
       }

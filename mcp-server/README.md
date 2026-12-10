@@ -53,3 +53,31 @@ Set another Worker secret named `MCP_ACCESS_TOKEN` to a long random value. Calls
 - The initial NVD and CISA tools are public, read-only data lookups.
 - Validate remote server identity, terms, and requested scopes before adding it.
 - For a public production deployment, add OAuth-based user authorization and per-client scopes before enabling privileged external services.
+
+
+## Public REST API v1
+
+The same Worker also exposes public, read-only JSON endpoints for developers worldwide. No API key is required for these public endpoints. They only retrieve public NIST and CISA intelligence; they do not accept arbitrary target URLs or perform scans.
+
+Base URL: `https://mohammed-al-safi-mcp.rswl09202.workers.dev`
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/v1/health` | API status and endpoint list |
+| GET | `/api/v1/cve/CVE-2021-44228` | One CVE record with NVD description and CVSS |
+| GET | `/api/v1/cves?keyword=Apache&limit=5` | Search NVD by keyword |
+| GET | `/api/v1/kev?limit=20` | Browse CISA KEV records |
+| GET | `/api/v1/kev?cve_id=CVE-2021-44228` | Find a CVE in CISA KEV |
+| GET | `/api/v1/kev?vendor=Microsoft&limit=20` | Filter CISA KEV by vendor |
+
+### Example
+
+```bash
+curl "https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/cve/CVE-2021-44228"
+```
+
+Responses are JSON. Successful responses include a `data` object or array and a `meta` object. Errors use an `error.message` field. Public endpoints support cross-origin browser requests (CORS) and GET/OPTIONS only. Results are limited to 10 NVD records per search and 100 KEV records per request. Upstream NIST/CISA availability and their own usage policies apply. Do not treat catalog inclusion as proof that a particular system is compromised.
+
+### Deploy the API update
+
+The REST API is part of this Worker source. Deploy from the `mcp-server` directory using the existing Cloudflare Worker account and project. The Wrangler name is aligned with the existing `mohammed-al-safi-mcp` Worker. After deployment, test `/api/v1/health` before using the other endpoints. Keep any Worker secrets configured in Cloudflare; never put them in this repository.

@@ -537,7 +537,7 @@ async function searchCveWithMcp(){
  button.disabled=true;button.setAttribute("aria-busy","true");
  output.innerHTML='<div class="notice"><span class="spinner"></span> '+(lang==="ar"?"جارٍ البحث عبر خادم MCP…":"Searching through MCP server…")+'</div>';
  try{
-  const isCve=/^CVE-\\d{4}-\\d{4,}$/i.test(query);
+  const isCve=/^CVE-\d{4}-\d{4,}$/i.test(query);
   const args=isCve?{cve_id:query.toUpperCase(),limit:8}:{keyword:query,limit:8};
   const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/mcp",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:Date.now(),method:"tools/call",params:{name:"search_cve",arguments:args}})});
   if(!response.ok)throw new Error("MCP HTTP "+response.status);
@@ -563,7 +563,7 @@ $("openKevTab").addEventListener("click",()=>setActiveTab("vulnerabilities"));
 let iraqAdvisoryItems=[];
 function classifyIraqAdvisory(item){
  const text=String(item.title||"");
- const cves=[...new Set(text.match(/CVE-\\d{4}-\\d{4,}/gi)||[])];
+ const cves=[...new Set(text.match(/CVE-\d{4}-\d{4,}/gi)||[])];
  const critical=/حرج|critical|استغلال نشط|actively exploited/i.test(text);
  const high=critical||/مرتفع|high|استغلال فعلي|remote code execution|تنفيذ تعليمات برمجية|authentication bypass|تجاوز المصادقة/i.test(text);
  return {cves,level:critical?"critical":high?"high":"advisory"};

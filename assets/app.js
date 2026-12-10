@@ -300,7 +300,7 @@ function closeCveModal() {
   document.body.classList.remove("modal-open");
 }
 async function showCveDetails(id) {
-  if(!/^CVE-\\d{4}-\\d{4,}$/i.test(id)) return;
+  if(!/^CVE-\d{4}-\d{4,}$/i.test(id)) return;
   openCveModal();
   $("cveModalTitle").textContent=id;
   $("cveDetailBody").innerHTML=`<div class="loading-cell"><span class="spinner"></span>${t("cveLoading")}</div>`;

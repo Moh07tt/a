@@ -713,13 +713,15 @@ async function loadOtxIndicators(){
    analyze.addEventListener("click",async()=>{
     analyze.disabled=true;analyze.textContent=lang==="ar"?"جارٍ التحليل…":"Analyzing…";result.hidden=false;result.textContent=lang==="ar"?"جارٍ الاستعلام من OTX…":"Querying OTX…";
     try{
-     const query=new URLSearchParams({type:String(item.type||""),indicator:String(item.indicator||"")});
+     const query=new URLSearchParams({type:String(item.type||""),indicator:String(item.indicator||""),...(item.pulseId?{pulse_id:String(item.pulseId)}:{})});
      const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/otx/analyze?"+query.toString(),{headers:{Accept:"application/json"},cache:"no-store"});
      const data=await response.json();
      if(!response.ok||!data.data)throw new Error(data.error?.message||("HTTP "+response.status));
      const d=data.data;result.replaceChildren();
      const heading=document.createElement("b");heading.textContent=lang==="ar"?"نتيجة تحليل OTX":"OTX analysis";
      const count=document.createElement("span");count.textContent=(lang==="ar"?"عدد نبضات التهديد المرتبطة: ":"Related threat pulses: ")+Number(d.pulseCount||0).toLocaleString(getDisplayLocale());result.append(heading,count);
+     const classification=document.createElement("b");classification.textContent=d.classification==="reported_in_threat_intelligence"?(lang==="ar"?"التصنيف: مرصود في استخبارات التهديدات":"Classification: Reported in threat intelligence"):(lang==="ar"?"التصنيف: لا توجد مطابقة في نتيجة OTX":"Classification: No OTX match found");result.append(classification);
+     if(d.sourcePulse?.link){const sourceLink=document.createElement("a");sourceLink.href=d.sourcePulse.link;sourceLink.target="_blank";sourceLink.rel="noopener noreferrer";sourceLink.textContent=(lang==="ar"?"فتح النبضة الأصلية: ":"Open original pulse: ")+String(d.sourcePulse.name||"OTX pulse");result.append(sourceLink);}
      if(Array.isArray(d.pulses)&&d.pulses.length){
       const pulseMap=new Map();
       d.pulses.forEach(p=>{
@@ -735,7 +737,7 @@ async function loadOtxIndicators(){
       result.append(ul);
      }
      else{const none=document.createElement("span");none.textContent=lang==="ar"?"لا توجد نبضات مرتبطة أعادها OTX لهذا المؤشر.":"OTX returned no related pulses for this indicator.";result.append(none);}
-     const caveat=document.createElement("small");caveat.textContent=lang==="ar"?"هذه معلومات استخباراتية وليست دليلاً قاطعاً على اختراق جهاز.":"Threat-intelligence context only; not proof of device compromise.";result.append(caveat);
+     const caveat=document.createElement("small");caveat.textContent=lang==="ar"?"هذه مطابقة استخباراتية وليست إثباتاً لاختراق جهاز. وعدم وجود مطابقة لا يعني أن المؤشر آمن.":"Threat-intelligence matches are not proof of compromise; no match does not mean an indicator is safe.";result.append(caveat);
     }catch(error){result.textContent=(lang==="ar"?"تعذر التحليل: ":"Analysis unavailable: ")+String(error.message||error);}
     finally{analyze.disabled=false;analyze.textContent=lang==="ar"?"إعادة التحليل":"Analyze again";}
    });

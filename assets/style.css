@@ -763,3 +763,11 @@ input,select,textarea,button{max-width:100%}
 .critical-alert-items{display:flex;flex-wrap:wrap;gap:7px}
 .critical-alert-link{border:1px solid rgba(255,112,132,.55);border-radius:7px;padding:6px 9px;background:rgba(113,28,47,.35);color:#ffd1d7;font-size:10px;font-weight:700}
 .live-priority-item.is-new-critical{border-color:rgba(255,94,116,.8);box-shadow:0 0 0 1px rgba(255,94,116,.12),0 8px 24px rgba(220,38,65,.12)}
+
+/* Always-visible mobile social shortcuts in the top bar */
+.mobile-social-topbar{display:none}
+.mobile-social-topbar a{width:29px;height:29px;display:grid;place-items:center;border:1px solid #293b52;border-radius:8px;background:#111f31;color:#91bce8}
+.mobile-social-topbar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mobile-social-topbar a:nth-child(2) svg,.mobile-social-topbar a:nth-child(3) svg{fill:currentColor;stroke:none}
+.mobile-social-topbar .icon-fill{fill:currentColor;stroke:none}
+@media(max-width:720px){.mobile-social-topbar{display:flex;align-items:center;gap:5px}.top-actions{gap:6px}.mobile-social-topbar a{width:25px;height:25px}.mobile-social-topbar svg{width:13px;height:13px}.lang-button{padding:6px 8px}}

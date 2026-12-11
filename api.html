@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Public read-only REST API documentation for Mohammed Al-Safi Cyber Intelligence. Arabic and English.">
+<meta name="description" content="Public read-only REST API documentation for Mohammed Al-Mousawi Cyber Intelligence. Arabic and English.">
 <meta name="theme-color" content="#081321">
-<title>Developer API | Mohammed Al-Safi Cyber Intelligence</title>
+<title>Developer API | Mohammed Al-Mousawi Cyber Intelligence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@ label{display:block;font-size:12px;color:#c5d5e8;margin:12px 0 6px}input,select{
 </head>
 <body>
 <div class="wrap">
-<header class="top"><div class="brand">MOHAMMED AL-SAFI<small>CYBER INTELLIGENCE · DEVELOPER PLATFORM</small></div><div class="actions"><a class="btn" href="./" data-en="Dashboard" data-ar="لوحة المعلومات">Dashboard</a><button class="btn" id="langBtn" type="button">عربي</button></div></header>
+<header class="top"><div class="brand">MOHAMMED AL-MOUSAWI<small>CYBER INTELLIGENCE · DEVELOPER PLATFORM</small></div><div class="actions"><a class="btn" href="./" data-en="Dashboard" data-ar="لوحة المعلومات">Dashboard</a><button class="btn" id="langBtn" type="button">عربي</button></div></header>
 <section class="hero"><div class="eyebrow" data-en="PUBLIC REST API · VERSION 1" data-ar="واجهة REST API عامة · الإصدار الأول">PUBLIC REST API · VERSION 1</div><h1 data-en="Build with public cyber intelligence." data-ar="ابنِ تطبيقاتك باستخدام الاستخبارات السيبرانية العامة.">Build with public cyber intelligence.</h1><p data-en="A free, read-only API for looking up vulnerabilities from NIST NVD and the CISA Known Exploited Vulnerabilities catalog. Designed for websites, mobile apps, research and defensive security workflows." data-ar="واجهة مجانية للقراءة فقط، تتيح الاستعلام عن الثغرات من قاعدة NIST NVD وكتالوج CISA للثغرات المستغلة المعروفة. مناسبة للمواقع وتطبيقات الهواتف والبحث وأعمال الأمن الدفاعي.">A free, read-only API for looking up vulnerabilities from NIST NVD and the CISA Known Exploited Vulnerabilities catalog. Designed for websites, mobile apps, research and defensive security workflows.</p><span class="pill" id="healthPill">Checking API status…</span></section>
 <div class="grid">
 <section class="card"><h2 data-en="Base URL" data-ar="الرابط الأساسي">Base URL</h2><p data-en="All endpoints use this Worker host." data-ar="تستخدم جميع نقاط النهاية هذا العنوان.">All endpoints use this Worker host.</p><div class="base"><code id="baseUrl">https://mohammed-al-safi-mcp.rswl09202.workers.dev</code><button class="btn" data-copy="base" data-en="Copy" data-ar="نسخ">Copy</button></div><p data-en="Authentication: not required for public read-only endpoints. Send GET requests and expect JSON responses." data-ar="المصادقة: غير مطلوبة لنقاط القراءة العامة. أرسل طلبات GET وستحصل على استجابات JSON.">Authentication: not required for public read-only endpoints. Send GET requests and expect JSON responses.</p></section>
@@ -51,7 +51,7 @@ $json = file_get_contents($url);
 $data = json_decode($json, true);
 print_r($data);</pre></div></section>
 <div class="note" data-en="Responsible use: this API provides public vulnerability intelligence only. It does not scan systems, exploit vulnerabilities, identify victims or prove that an organization has been compromised. Respect upstream NIST and CISA terms, and implement reasonable request caching in your application." data-ar="الاستخدام المسؤول: توفر هذه الواجهة معلومات عامة عن الثغرات فقط. لا تفحص الأنظمة ولا تستغل الثغرات ولا تحدد الضحايا ولا تثبت اختراق مؤسسة. التزم بشروط NIST وCISA، واستخدم التخزين المؤقت المناسب في تطبيقك.">Responsible use: this API provides public vulnerability intelligence only. It does not scan systems, exploit vulnerabilities, identify victims or prove that an organization has been compromised. Respect upstream NIST and CISA terms, and implement reasonable request caching in your application.</div>
-<footer class="foot"><span>© 2026 Mohammed Al-Safi · Cyber Intelligence</span><span><a href="https://github.com/Moh07tt/a" target="_blank" rel="noopener noreferrer">Open source · MIT License</a> · <a href="./">Dashboard</a></span></footer>
+<footer class="foot"><span>© 2026 Mohammed Al-Mousawi · Cyber Intelligence</span><span><a href="https://github.com/Moh07tt/a" target="_blank" rel="noopener noreferrer">Open source · MIT License</a> · <a href="./">Dashboard</a></span></footer>
 </div>
 <script>
 const API="https://mohammed-al-safi-mcp.rswl09202.workers.dev";

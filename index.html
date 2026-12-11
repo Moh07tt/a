@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=36">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><link rel="stylesheet" href="assets/style.css?v=37">
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
@@ -99,7 +99,7 @@
 
         <div class="stats-grid">
           <article class="stat-card"><div class="stat-top"><span data-i18n="knownExploited">Known exploited CVEs</span><span class="stat-icon red">!</span></div><strong id="kevCount">—</strong><small data-i18n="cisaCatalog">CISA KEV catalog</small></article>
-          <article class="stat-card"><div class="stat-top"><span data-i18n="recentAdditions">Recent additions</span><span class="stat-icon blue">↗</span></div><strong id="recentCount">—</strong><small data-i18n="last30Days">Added in the last 30 days</small></article>
+          <article class="stat-card recent-additions-card" id="recentAdditionsCard" role="button" tabindex="0" aria-label="عرض الإضافات الحديثة"><div class="stat-top"><span data-i18n="recentAdditions">Recent additions</span><span class="stat-icon blue">↗</span></div><strong id="recentCount">—</strong><small data-i18n="last30Days">Added in the last 30 days</small></article>
           <article class="stat-card"><div class="stat-top"><span data-i18n="criticalItems">Critical severity</span><span class="stat-icon orange">◆</span></div><strong id="criticalCount">—</strong><small data-i18n="fromLoadedCves">From loaded CVE records</small></article>
           <article class="stat-card"><div class="stat-top"><span data-i18n="dataSources">Linked sources</span><span class="stat-icon green">◎</span></div><strong id="sourceCount">4</strong><small data-i18n="publicSources">Sources listed in this dashboard</small></article>
         </div>
@@ -326,7 +326,7 @@
   </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="assets/app.js?v=39"></script>
+  <script src="assets/app.js?v=40"></script>
   <script data-goatcounter="https://mohammedalsafi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   
 </body>

@@ -1,4 +1,4 @@
-# Mohammed Al-Safi Cyber Intelligence — MCP Server
+# Mohammed Al-Mousawi Cyber Intelligence — MCP Server
 
 Remote Model Context Protocol server for the public defensive-intelligence platform.
 

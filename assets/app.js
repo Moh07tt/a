@@ -237,6 +237,7 @@ function applyLanguage(){
   $("langToggle").textContent=lang==="en"?"عربي":"English";
   $("langToggle").setAttribute("aria-label",lang==="en"?"Switch interface language to Arabic":"التبديل إلى واجهة اللغة الإنجليزية");
   renderTable();
+  window.dispatchEvent(new Event("msa:language-change"));
 }
 function showToast(message){ const el=$("toast"); el.textContent=message; el.classList.add("show"); setTimeout(()=>el.classList.remove("show"),3000); }
 function safeDate(s){ if(!s) return "—"; const d=new Date(s+"T00:00:00"); return isNaN(d)?"—":d.toLocaleDateString(getDisplayLocale(),{year:"numeric",month:"short",day:"numeric"}); }

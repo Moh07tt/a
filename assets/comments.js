@@ -23,7 +23,7 @@
     $("visitorCommentName").placeholder=t.namePh; $("visitorCommentText").placeholder=t.contentPh;
     return t;
   }
-  const headers = { apikey:PUBLISHABLE_KEY, "Content-Type":"application/json" };
+  const readHeaders = { apikey:PUBLISHABLE_KEY };
   function safeText(value) { return String(value ?? "").replace(/[\u0000-\u001f\u007f]/g," ").trim(); }
   function render(items) {
     const t=setLanguage(); list.replaceChildren();
@@ -40,7 +40,7 @@
   async function load() {
     const t=setLanguage();list.textContent=t.loading;
     try {
-      const response=await fetch(API+"?select=id,nickname,content,created_at&status=eq.approved&order=created_at.desc&limit=30",{headers,cache:"no-store"});
+      const response=await fetch(API+"?select=id,nickname,content,created_at&status=eq.approved&order=created_at.desc&limit=30",{headers:readHeaders,cache:"no-store"});
       if(!response.ok) throw new Error("HTTP "+response.status);
       render(await response.json());
     } catch(error) { list.textContent=t.loadFailed+" ("+(error.message||"network error")+")"; console.warn("Visitor comments unavailable",error); }
@@ -53,7 +53,7 @@
     if(nickname.length<2||content.length<3){status.className="visitor-comment-status is-error";status.textContent=t.invalid;return;}
     const button=$("visitorCommentSubmit");button.disabled=true;button.textContent=t.sending;status.className="visitor-comment-status";status.textContent="";
     try{
-      const response=await fetch(API,{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({nickname,content,status:"pending"})});
+      const response=await fetch(API,{method:"POST",headers:{apikey:PUBLISHABLE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({nickname,content,status:"pending"})});
       if(!response.ok){const detail=await response.text();throw new Error("HTTP "+response.status+" "+detail.slice(0,180));}
       form.reset();status.className="visitor-comment-status is-success";status.textContent=t.sent;
     }catch(error){status.className="visitor-comment-status is-error";status.textContent=t.failed+" ("+(error.message||"network error")+")";console.warn("Comment submission failed",error);}

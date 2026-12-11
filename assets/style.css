@@ -841,18 +841,17 @@ body::before{
   pointer-events:none;
   background-image:url("./cyber-background.webp");
   background-repeat:no-repeat;
-  background-position:center center;
-  background-size:min(78vw, 820px) auto;
-  opacity:.13;
+  background-position:center 48%;
+  background-size:min(96vw, 1050px) auto;
+  opacity:.34;
+  mix-blend-mode:screen;
 }
-.app-shell{
-  position:relative;
-  z-index:1;
-}
+.app-shell{position:relative;z-index:1}
+.main,.page-content{background:transparent}
 @media(max-width:720px){
   body::before{
-    background-size:min(96vw, 620px) auto;
-    background-position:center 42%;
-    opacity:.11;
+    background-size:min(112vw, 760px) auto;
+    background-position:center 44%;
+    opacity:.29;
   }
 }

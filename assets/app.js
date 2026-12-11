@@ -74,7 +74,7 @@ Object.assign(translations.en,{
   visitorLoading:"Loading visitor count…",visitorError:"Visitor count is temporarily unavailable — open statistics",
   visitorTotal:"Total visits",visitorUpdated:"Updated via GoatCounter",
   developerApi:"Developer API",github:"GitHub",instagram:"Instagram",facebook:"Facebook",telegram:"Telegram",
-  footerCopyright:"© 2026 Mohammed Al-Safi · Cyber Intelligence"
+  footerCopyright:"© 2026 Mohammed Al-Mousawi · Cyber Intelligence"
 });
 Object.assign(translations.ar,{criticalAlertTitle:"اكتشاف ثغرة حرجة جديدة",criticalAlertBody:"سُجلت ثغرة جديدة في كتالوج CISA KEV وحصلت على تقييم خطورة حرج من NIST NVD.",newCritical:"جديد · حرج",livePriorityEyebrow:"تحديثات التهديدات المباشرة",livePriorityTitle:"أحدث الثغرات المستغلة",livePriorityDescription:"أحدث إضافات CISA KEV مع بيانات CVSS من NIST NVD عند توفرها.",liveFeed:"تغذية مباشرة",catalogUpdated:"آخر تحديث للكتالوج",checkedAt:"وقت الفحص",dataSourcesLabel:"المصادر",cvssPending:"درجة CVSS غير متاحة",kevListed:"مدرجة في CISA KEV",viewDetails:"عرض التفاصيل",noPriorityItems:"لا تتوفر سجلات حديثة حالياً.",critical:"حرج",high:"مرتفع",medium:"متوسط",low:"منخفض",unknownSeverity:"غير مصنّف"});
 Object.assign(translations.ar,{
@@ -83,7 +83,7 @@ Object.assign(translations.ar,{
   visitorLoading:"جارٍ تحميل عدد الزيارات…",visitorError:"عدد الزيارات غير متاح مؤقتاً — افتح لوحة الإحصائيات",
   visitorTotal:"إجمالي الزيارات",visitorUpdated:"محدّث عبر GoatCounter",
   developerApi:"واجهة المطورين",github:"GitHub",instagram:"Instagram",facebook:"Facebook",telegram:"Telegram",
-  footerCopyright:"© 2026 محمد الصافي · الاستخبارات السيبرانية"
+  footerCopyright:"© 2026 محمد الموسوي · الاستخبارات السيبرانية"
 });
 translations.en.threatType="Threat type";translations.ar.threatType="نوع التهديد";
 translations.en.severitySignal="Severity signal";translations.ar.severitySignal="مؤشر الخطورة";
@@ -225,7 +225,7 @@ function t(key){ return translations[lang][key] || key; }
 function applyLanguage(){
   document.documentElement.lang=lang;
   document.documentElement.dir=lang==="ar"?"rtl":"ltr";
-  document.title=lang==="ar"?"محمد الصافي | الاستخبارات السيبرانية":"Mohammed Al-Safi | Cyber Intelligence";
+  document.title=lang==="ar"?"محمد الموسوي | الاستخبارات السيبرانية":"Mohammed Al-Mousawi | Cyber Intelligence";
   const description=$("siteDescription");if(description)description.content=t("metaDescription");
   const localeMeta=$("ogLocale");if(localeMeta)localeMeta.content=lang==="ar"?"ar_IQ":"en_GB";
   document.querySelectorAll("[data-i18n]").forEach(el=>{
@@ -597,7 +597,7 @@ function exportIntelReport(){
  const title=lang==="ar"?"تقرير الاستخبارات السيبرانية":"Cyber Intelligence Report",date=new Date().toLocaleString(getDisplayLocale());
  const body=rows.map(({item,intel})=>'<article><h3>'+esc(item.title)+'</h3><p><b>Priority:</b> '+intel.priority+'/100 · '+esc(intel.priorityLevel.toUpperCase())+'</p><p>'+esc(translations[lang][intel.category]||"")+' · CVSS '+(intel.score===null?"—":intel.score.toFixed(1))+'</p><p>'+esc(intel.reasons.join(" · "))+'</p><p>'+esc(String(item.summary||"").slice(0,450))+'</p><p><a href="'+esc(item.url||"#")+'">'+esc(item.url||"")+'</a></p></article>').join("");
  const w=window.open("","_blank");if(!w){showToast(lang==="ar"?"اسمح بالنوافذ المنبثقة لتصدير التقرير":"Allow pop-ups to export the report");return;}
- w.document.write('<!doctype html><html lang="'+(lang==="ar"?"ar":"en")+'" dir="'+(lang==="ar"?"rtl":"ltr")+'"><meta charset="utf-8"><title>'+title+'</title><style>body{font:14px Arial,sans-serif;max-width:900px;margin:35px auto;padding:0 20px;color:#172235;line-height:1.7}h1{color:#123b65}article{border:1px solid #ccd5df;border-radius:8px;padding:14px;margin:14px 0;break-inside:avoid}a{color:#175e9d;overflow-wrap:anywhere}</style><h1>'+title+'</h1><p>Mohammed Al-Safi · Cyber Intelligence</p><p>'+esc(date)+'</p><p>'+esc(lang==="ar"?"فرز آلي أولي لمعلومات عامة، ولا يثبت وقوع اختراق.":"Automated triage of public information; does not establish a breach.")+'</p>'+body+'<script>window.onload=function(){window.print()}<\/script></html>');w.document.close();
+ w.document.write('<!doctype html><html lang="'+(lang==="ar"?"ar":"en")+'" dir="'+(lang==="ar"?"rtl":"ltr")+'"><meta charset="utf-8"><title>'+title+'</title><style>body{font:14px Arial,sans-serif;max-width:900px;margin:35px auto;padding:0 20px;color:#172235;line-height:1.7}h1{color:#123b65}article{border:1px solid #ccd5df;border-radius:8px;padding:14px;margin:14px 0;break-inside:avoid}a{color:#175e9d;overflow-wrap:anywhere}</style><h1>'+title+'</h1><p>Mohammed Al-Mousawi · Cyber Intelligence</p><p>'+esc(date)+'</p><p>'+esc(lang==="ar"?"فرز آلي أولي لمعلومات عامة، ولا يثبت وقوع اختراق.":"Automated triage of public information; does not establish a breach.")+'</p>'+body+'<script>window.onload=function(){window.print()}<\/script></html>');w.document.close();
 }
 $("threatSearch")?.addEventListener("input",renderThreatList);
 $("threatTypeFilter")?.addEventListener("change",renderThreatList);

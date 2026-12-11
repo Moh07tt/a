@@ -23,7 +23,7 @@
     $("visitorCommentName").placeholder=t.namePh; $("visitorCommentText").placeholder=t.contentPh;
     return t;
   }
-  const headers = { apikey:PUBLISHABLE_KEY, Authorization:"Bearer "+PUBLISHABLE_KEY, "Content-Type":"application/json" };
+  const headers = { apikey:PUBLISHABLE_KEY, "Content-Type":"application/json" };
   function safeText(value) { return String(value ?? "").replace(/[\u0000-\u001f\u007f]/g," ").trim(); }
   function render(items) {
     const t=setLanguage(); list.replaceChildren();

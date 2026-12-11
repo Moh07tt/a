@@ -1,4 +1,4 @@
-# Mohammed Al-Safi Cyber Intelligence
+# Mohammed Al-Mousawi Cyber Intelligence
 
 **A free, public, open-source cyber threat intelligence dashboard.**  
 **منصة استخبارات سيبرانية مجانية ومفتوحة المصدر ومتاحة للجميع.**

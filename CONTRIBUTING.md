@@ -1,6 +1,6 @@
 # Contributing | المساهمة
 
-Thank you for helping improve Mohammed Al-Safi Cyber Intelligence.
+Thank you for helping improve Mohammed Al-Mousawi Cyber Intelligence.
 
 ## Guidelines
 

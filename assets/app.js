@@ -1,3 +1,4 @@
+let showRecentOnly=false;
 const KEV_URLS = [
   { label: "GitHub Pages local snapshot", url: "./data/kev.json" },
   { label: "jsDelivr CISA mirror", url: "https://cdn.jsdelivr.net/gh/CISAGov/kev-data@develop/known_exploited_vulnerabilities.json" },
@@ -243,6 +244,7 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function renderTable(){
   const query=$("searchInput").value.trim().toLowerCase(), vendor=$("vendorFilter").value, ransomware=$("ransomwareFilter").value;
   const filtered=kevItems.filter(x=>{
+     if(showRecentOnly){const added=new Date(String(x.dateAdded||"")+"T00:00:00");const cutoff=new Date();cutoff.setDate(cutoff.getDate()-30);if(isNaN(added)||added<cutoff)return false;}
     const hay=[x.cveID,x.vendorProject,x.product,x.vulnerabilityName].join(" ").toLowerCase();
     return (!query||hay.includes(query))&&(!vendor||x.vendorProject===vendor)&&(!ransomware||(ransomware==="Known"?x.knownRansomwareCampaignUse==="Known":x.knownRansomwareCampaignUse!=="Known"));
   }).slice(0,100);
@@ -280,6 +282,8 @@ function setActiveTab(name){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",event=>{
+  const recentCard=event.target.closest("#recentAdditionsCard");
+  if(recentCard){event.preventDefault();showRecentOnly=true;$("searchInput").value="";$("vendorFilter").value="";$("ransomwareFilter").value="";renderTable();setActiveTab("vulnerabilities");requestAnimationFrame(()=>{const section=$("vulnerabilities");section?.scrollIntoView({behavior:"smooth",block:"start"});});return;}
   const cveButton=event.target.closest("[data-cve]");
   if(cveButton){event.preventDefault();showCveDetails(cveButton.dataset.cve);return;}
   const tab=event.target.closest("[data-tab]");
@@ -287,6 +291,7 @@ document.addEventListener("click",event=>{
   const link=event.target.closest(".sidebar .nav-link");
   if(link){event.preventDefault();const target=link.getAttribute("href").slice(1);setActiveTab(target==="overview"?"overview":target);}
 });
+document.getElementById("recentAdditionsCard")?.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();event.currentTarget.click();}});
 document.querySelector(".section-tabs")?.addEventListener("keydown",event=>{
   const current=event.target.closest('[role="tab"]');if(!current)return;
   const tabs=[...document.querySelectorAll(".section-tabs [role='tab']")];

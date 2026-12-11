@@ -69,7 +69,7 @@ html[dir="rtl"] .cve-reference-list{padding-left:0;padding-right:18px}
   background-image:
     linear-gradient(90deg,rgba(5,12,23,.96) 0%,rgba(5,12,23,.86) 43%,rgba(5,12,23,.52) 72%,rgba(5,12,23,.40) 100%),
     linear-gradient(0deg,rgba(5,12,23,.48),rgba(5,12,23,.12)),
-    url("./iraq-cyber-hero.webp");
+    url("./cyber-hero.svg");
   background-size:cover;
   background-position:center 37%;
   background-repeat:no-repeat;
@@ -83,7 +83,7 @@ html[dir="rtl"] .cve-reference-list{padding-left:0;padding-right:18px}
     background-image:
       linear-gradient(90deg,rgba(5,12,23,.88),rgba(5,12,23,.62)),
       linear-gradient(0deg,rgba(5,12,23,.60),rgba(5,12,23,.18)),
-      url("./iraq-cyber-hero.webp");
+      url("./cyber-hero.svg");
     background-position:center 30%;
     min-height:230px;
   }

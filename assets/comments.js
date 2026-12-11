@@ -43,7 +43,7 @@
       const response=await fetch(API+"?select=id,nickname,content,created_at&status=eq.approved&order=created_at.desc&limit=30",{headers,cache:"no-store"});
       if(!response.ok) throw new Error("HTTP "+response.status);
       render(await response.json());
-    } catch(error) { list.textContent=t.loadFailed; console.warn("Visitor comments unavailable",error); }
+    } catch(error) { list.textContent=t.loadFailed+" ("+(error.message||"network error")+")"; console.warn("Visitor comments unavailable",error); }
   }
   form.addEventListener("submit",async event=>{
     event.preventDefault();const t=setLanguage();
@@ -56,7 +56,7 @@
       const response=await fetch(API,{method:"POST",headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify({nickname,content,status:"pending"})});
       if(!response.ok){const detail=await response.text();throw new Error("HTTP "+response.status+" "+detail.slice(0,180));}
       form.reset();status.className="visitor-comment-status is-success";status.textContent=t.sent;
-    }catch(error){status.className="visitor-comment-status is-error";status.textContent=t.failed;console.warn("Comment submission failed",error);}
+    }catch(error){status.className="visitor-comment-status is-error";status.textContent=t.failed+" ("+(error.message||"network error")+")";console.warn("Comment submission failed",error);}
     finally{button.disabled=false;button.textContent=t.send;}
   });
   window.addEventListener("msa:language-change",setLanguage);

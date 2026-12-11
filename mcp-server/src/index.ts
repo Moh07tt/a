@@ -225,7 +225,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
   }
   if (path === "/api/v1/health") {
     return apiJson({
-      name: "Mohammed Al-Safi Cyber Intelligence API",
+      name: "Mohammed Al-Mousawi Cyber Intelligence API",
       version: API_VERSION,
       status: "online",
       endpoints: [
@@ -408,7 +408,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
 
 function createServer(env: Env) {
   const server = new McpServer({
-    name: "Mohammed Al-Safi Cyber Intelligence",
+    name: "Mohammed Al-Mousawi Cyber Intelligence",
     version: "0.1.0",
   });
 

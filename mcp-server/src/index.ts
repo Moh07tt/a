@@ -22,6 +22,54 @@ type ExternalServer = {
 const SITE_ORIGIN = "https://mohammed-al-safi-cyber-intelligence.pages.dev";
 const NVD_API = "https://services.nvd.nist.gov/rest/json/cves/2.0";
 const CISA_KEV = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
+const APACHE_LOG4J_DOWNLOAD = "https://logging.apache.org/log4j/2.x/download.cgi";
+const APACHE_LOG4J_VERSIONS = "https://logging.apache.org/log4j/2.x/download.html";
+const APACHE_LOG4J_SECURITY = "https://logging.apache.org/log4j/2.x/security.html";
+
+async function fetchApacheLog4jReleaseInfo() {
+  try {
+    const response = await fetch(APACHE_LOG4J_DOWNLOAD, {
+      headers: { Accept: "text/html" },
+      signal: AbortSignal.timeout(8000),
+      cf: { cacheTtl: 900, cacheEverything: true },
+    } as RequestInit);
+    if (!response.ok) throw new Error(`Apache download page returned ${response.status}`);
+    const html = await response.text();
+    const pageText = html
+      .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
+      .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;|&#160;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/\\s+/g, " ");
+    const latestMatch = pageText.match(/Latest\\s*\\(?\\s*(\\d+\\.\\d+\\.\\d+)\\s*\\)?/i);
+    const ltsMatch = pageText.match(/Long[- ]term support,?\\s*LTS\\s*\\(?\\s*(\\d+\\.\\d+\\.\\d+)\\s*\\)?/i);
+    if (!latestMatch && !ltsMatch) throw new Error("Could not parse release versions from Apache page");
+    return {
+      status: "available",
+      latest: latestMatch?.[1] ?? null,
+      lts: ltsMatch?.[1] ?? null,
+      retrievedAt: new Date().toISOString(),
+      source: "Apache Log4j official download page",
+      downloadUrl: APACHE_LOG4J_DOWNLOAD,
+      versionsUrl: APACHE_LOG4J_VERSIONS,
+      securityUrl: APACHE_LOG4J_SECURITY,
+      note: "Use the latest maintained release compatible with the application's Java runtime and vendor distribution. The LTS line is an alternative for compatibility constraints; confirm the maintenance status on Apache's versioning page.",
+    };
+  } catch (error) {
+    return {
+      status: "unavailable",
+      latest: null,
+      lts: null,
+      retrievedAt: new Date().toISOString(),
+      source: "Apache Log4j official download page",
+      downloadUrl: APACHE_LOG4J_DOWNLOAD,
+      versionsUrl: APACHE_LOG4J_VERSIONS,
+      securityUrl: APACHE_LOG4J_SECURITY,
+      error: String((error as any)?.message || error).slice(0, 240),
+    };
+  }
+}
 
 function textResult(value: unknown) {
   return { content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }] };
@@ -137,9 +185,17 @@ async function fetchCveIntelligence(cveId: string) {
     kevStatus = row ? "listed" : "not_listed";
   } else if (kevResult.status === "fulfilled") kevStatus = `upstream_${kevResult.value.status}`;
 
+  const isLog4jFinding = cveId === "CVE-2021-44228" ||
+    /apache\\.logging\\.log4j|log4j-core|apache log4j/i.test([
+      nvd?.description ?? "",
+      ...(nvd?.affected ?? []).map((item: any) => item.criteria ?? ""),
+    ].join(" "));
+  const apacheLog4j = isLog4jFinding ? await fetchApacheLog4jReleaseInfo() : null;
+
   return {
     cveId, retrievedAt: new Date().toISOString(), nvdStatus, nvd,
     cisaKevStatus: kevStatus, cisaKev: kev,
+    apacheLog4j,
     interpretation: "CISA KEV listing means CISA identifies this vulnerability as known exploited. Absence from KEV does not prove it is never exploited."
   };
 }
@@ -180,7 +236,16 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
           nvdPublished: intel.nvd?.published ?? null,
           nvdLastModified: intel.nvd?.lastModified ?? null,
           nvd: { status: intel.nvdStatus, name: "NIST NVD", url: intel.nvd?.sourceUrl ?? `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(intel.cveId)}` },
-          cisaKev: { status: intel.cisaKevStatus, name: "CISA KEV", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" }
+          cisaKev: { status: intel.cisaKevStatus, name: "CISA KEV", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" },
+          apacheLog4j: intel.apacheLog4j ? {
+            status: intel.apacheLog4j.status,
+            latest: intel.apacheLog4j.latest,
+            lts: intel.apacheLog4j.lts,
+            retrievedAt: intel.apacheLog4j.retrievedAt,
+            url: intel.apacheLog4j.downloadUrl,
+            versionsUrl: intel.apacheLog4j.versionsUrl,
+            securityUrl: intel.apacheLog4j.securityUrl
+          } : null
         };
         sourceContext = "\n\nVERIFIED LIVE SOURCE DATA (use as factual grounding; do not invent missing fields):\n" + JSON.stringify(intel);
       } catch (sourceError) {
@@ -188,7 +253,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         sourceContext = "\n\nLive NVD/CISA lookup failed. Tell the user live verification is temporarily unavailable and do not guess current CVE facts.";
       }
     }
-    const system = "You are the built-in Cyber Intelligence AI assistant of this platform. If asked who you are, identify yourself briefly as the platform assistant. In normal answers, do not introduce yourself, mention the platform owner, or repeat the platform brand; start directly with the analysis. Help with defensive cybersecurity, CVEs, alerts, threat intelligence, incident response, hardening, and safe investigations. Answer in the user's language and understand Iraqi Arabic. Distinguish verified facts from uncertainty. Never claim to scan a system or verify an incident without evidence. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets; offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. For CVE reports, separate NVD publication date, NVD last-modified date, and current retrieval time. Translate CISA KEV Due Date as الموعد النهائي للمعالجة, never تاريخ الاستنفاد. State CISA Date Added separately. A KEV listing means CISA added the vulnerability based on evidence of exploitation known at the time of listing; it does not prove exploitation is ongoing now. Never describe a KEV-listed CVE as currently targeted or actively exploited unless a current, dated source explicitly confirms activity in the relevant period; state the source date and scope. For knownRansomwareCampaignUse, translate Known as معروف/موثق في سجل CISA and explicitly say the field records known ransomware-campaign use but does not establish current activity. If the field is Unknown or absent, do not infer ransomware use. For affected software versions, use the NVD affected CPE/version boundaries supplied in the live source data and corroborating vendor advisories. If exact version ranges are absent or ambiguous, say so and direct administrators to the vendor advisory; never invent a range. Do not recommend a historical first fix as a universally safe current target. In particular, do not say Log4j 2.15.0 alone is sufficient or recommend simply upgrading to 2.15.0; explain that 2.15.0 was an early mitigation release and advise moving to a currently supported, vendor-patched Log4j 2 release after checking the vendor's current guidance and compatibility. Do not present disabling JNDI alone as a substitute for patching. Never invent dates, scores, affected versions, campaigns, or source confirmations. Absence from KEV does not prove non-exploitation. Include direct source names and URLs, and state when lookup is unavailable. Keep reports structured, concise, and actionable; avoid unsupported certainty and repetitive introductions.";
+    const system = "You are the built-in Cyber Intelligence AI assistant of this platform. If asked who you are, identify yourself briefly as the platform assistant. In normal answers, do not introduce yourself, mention the platform owner, or repeat the platform brand; start directly with the analysis. Help with defensive cybersecurity, CVEs, alerts, threat intelligence, incident response, hardening, and safe investigations. Answer in the user's language and understand Iraqi Arabic. Distinguish verified facts from uncertainty. Never claim to scan a system or verify an incident without evidence. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets; offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. For CVE reports, separate NVD publication date, NVD last-modified date, and current retrieval time. Translate CISA KEV Due Date as الموعد النهائي للمعالجة, never تاريخ الاستنفاد. State CISA Date Added separately. A KEV listing means CISA added the vulnerability based on evidence of exploitation known at the time of listing; it does not prove exploitation is ongoing now. Never describe a KEV-listed CVE as currently targeted or actively exploited unless a current, dated source explicitly confirms activity in the relevant period; state the source date and scope. For knownRansomwareCampaignUse, translate Known as معروف/موثق في سجل CISA and explicitly say the field records known ransomware-campaign use but does not establish current activity. If the field is Unknown or absent, do not infer ransomware use. For affected software versions, use the NVD affected CPE/version boundaries supplied in the live source data and corroborating vendor advisories. If exact version ranges are absent or ambiguous, say so and direct administrators to the vendor advisory; never invent a range. Do not recommend a historical first fix as a universally safe current target. In particular, do not say Log4j 2.15.0 alone is sufficient or recommend simply upgrading to 2.15.0 or 2.17.1. For Apache Log4j findings, use the live apacheLog4j release data supplied from Apache's official download page: report its latest maintained release and LTS release separately, with the Apache retrieval time and links. Recommend selecting the latest maintained line by default, or the LTS line only when compatibility constraints require it, and checking Java runtime compatibility, the version maintenance table, Apache security advisories, and any vendor-bundled Log4j distribution. Never hard-code a release number as permanently latest. If Apache live release lookup is unavailable, say so and provide the official links without guessing current versions. Do not present disabling JNDI alone as a substitute for patching. Never invent dates, scores, affected versions, campaigns, or source confirmations. Absence from KEV does not prove non-exploitation. Include direct source names and URLs, and state when lookup is unavailable. Keep reports structured, concise, and actionable; avoid unsupported certainty and repetitive introductions.";
     try {
       const result: any = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [{ role: "system", content: system + sourceContext }, ...clean],

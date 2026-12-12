@@ -5,6 +5,8 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { z } from "zod";
 
 interface Env {
+  AI: Ai;
+  DAILY_LIMITER: DurableObjectNamespace;
   MCP_ACCESS_TOKEN?: string;
   EXTERNAL_MCP_SERVERS?: string;
   OTX_API_KEY?: string;
@@ -54,7 +56,7 @@ function apiJson(data: unknown, status = 200) {
       "Content-Type": "application/json; charset=utf-8",
       "Cache-Control": status === 200 ? `public, max-age=60, s-maxage=${API_CACHE_SECONDS}` : "no-store",
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Accept, Content-Type",
       "Access-Control-Max-Age": "86400",
       "X-Content-Type-Options": "nosniff",
@@ -72,6 +74,42 @@ function validCveId(value: string) {
 
 async function handlePublicApi(request: Request, env: Env): Promise<Response> {
   if (request.method === "OPTIONS") return apiJson({ ok: true });
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  if (path === "/api/v1/ai/chat") {
+    if (request.method !== "POST") return apiError("Method not allowed. Use POST.", 405);
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    let body: any;
+    try { body = await request.json(); } catch { return apiError("Invalid JSON body.", 400); }
+    const messages = Array.isArray(body?.messages) ? body.messages.slice(-8) : [];
+    if (!messages.length || messages.length > 8) return apiError("Send between 1 and 8 recent messages.", 400);
+    const clean = messages.map((m: any) => ({
+      role: m?.role === "assistant" ? "assistant" : "user",
+      content: typeof m?.content === "string" ? m.content.trim().slice(0, 1200) : ""
+    })).filter((m: any) => m.content.length > 0);
+    if (!clean.length || clean[clean.length - 1].role !== "user") return apiError("A user question is required.", 400);
+    const lastQuestion = clean[clean.length - 1].content;
+    if (lastQuestion.length < 2) return apiError("Question is too short.", 400);
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+    const visitorKey = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2,"0")).join("");
+    const limiter = env.DAILY_LIMITER.get(env.DAILY_LIMITER.idFromName(visitorKey));
+    const limitResponse = await limiter.fetch("https://limit/check", { method: "POST" });
+    const limitData: any = await limitResponse.json();
+    if (!limitData.allowed) return apiJson({ error: { message: "Daily limit reached. Try again tomorrow.", code: "DAILY_LIMIT" }, remaining: 0 }, 429);
+    const system = "You are Mohammed Al-Mousawi Cyber Intelligence AI, a defensive cybersecurity assistant. Help users understand CVEs, security alerts, threat intelligence, incident response, hardening, and safe defensive investigation. Answer in the language of the user; understand Iraqi Arabic dialect and reply naturally when used. Be accurate, distinguish confirmed facts from uncertainty, and never claim to have scanned a system or verified an incident unless data was provided. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets. Offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. Keep answers clear and practical.";
+    try {
+      const result: any = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+        messages: [{ role: "system", content: system }, ...clean],
+        max_tokens: 700,
+        temperature: 0.3
+      });
+      const answer = String(result?.response ?? result?.choices?.[0]?.message?.content ?? "").trim();
+      if (!answer) throw new Error("Empty model response");
+      return apiJson({ answer, remaining: limitData.remaining, limit: 20 });
+    } catch (error) {
+      return apiError("AI service is temporarily unavailable. Please try again.", 503);
+    }
+  }
   if (request.method !== "GET") return apiError("Method not allowed. Use GET.", 405);
 
   const url = new URL(request.url);
@@ -547,6 +585,22 @@ function createServer(env: Env) {
   );
 
   return server;
+}
+
+
+export class DailyRateLimiter {
+  private state: DurableObjectState;
+  constructor(state: DurableObjectState) { this.state = state; }
+  async fetch(request: Request): Promise<Response> {
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+    const today = new Date().toISOString().slice(0, 10);
+    const key = "count:" + today;
+    const current = Number(await this.state.storage.get<number>(key) || 0);
+    if (current >= 20) return Response.json({ allowed: false, remaining: 0 });
+    const next = current + 1;
+    await this.state.storage.put(key, next);
+    return Response.json({ allowed: true, remaining: 20 - next });
+  }
 }
 
 export default {

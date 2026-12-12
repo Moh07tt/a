@@ -107,6 +107,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
       if (!answer) throw new Error("Empty model response");
       return apiJson({ answer, remaining: limitData.remaining, limit: 20 });
     } catch (error) {
+      console.error("Workers AI inference failed", error);
       return apiError("AI service is temporarily unavailable. Please try again.", 503);
     }
   }

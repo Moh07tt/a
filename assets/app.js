@@ -887,6 +887,16 @@ loadKev();
    const data=await response.json();pending.remove();
    if(!response.ok){throw new Error(data.error?.message||(response.status===429?(lang==="ar"?"وصلت إلى الحد اليومي.":"Daily limit reached."):"AI request failed."));}
    const answer=String(data.answer||"");history.push({role:"assistant",content:answer});addMessage("assistant",answer);
+   if(data.sources){
+    const s=data.sources;const stamp=s.retrievedAt?new Date(s.retrievedAt).toLocaleString(lang==="ar"?"ar-IQ":"en-US",{dateStyle:"medium",timeStyle:"short"}):"";
+    const statusLabel=(v)=>v==="found"||v==="listed"?"تم التحقق":v==="not_listed"?"غير مدرجة":v==="not_found"?"لم يعثر على سجل":"غير متاح";
+    const meta=document.createElement("div");meta.className="cyber-ai-message assistant";
+    meta.innerHTML="";
+    const heading=document.createElement("b");heading.textContent=lang==="ar"?"حالة المصادر الحية":"Live source status";meta.append(heading);
+    const time=document.createElement("div");time.textContent=(lang==="ar"?"وقت جلب البيانات: ":"Retrieved: ")+stamp;meta.append(time);
+    [[s.nvd,s.nvd?.status],[s.cisaKev,s.cisaKev?.status]].forEach(([source,status])=>{if(!source)return;const line=document.createElement("div");const link=document.createElement("a");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=source.name;line.append(link,document.createTextNode(" — "+(lang==="ar"?statusLabel(status):status)));meta.append(line);});
+    messagesNode.append(meta);messagesNode.scrollTop=messagesNode.scrollHeight;
+   }
   }catch(error){pending.remove();addMessage("assistant",String(error.message||"Service unavailable."));}
   finally{send.disabled=false;send.textContent=lang==="ar"?"إرسال":"Send";input.focus();}
  });

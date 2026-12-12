@@ -875,8 +875,9 @@ loadKev();
  const launch=$("cyberAiLauncher"),panel=$("cyberAiPanel"),close=$("cyberAiClose"),form=$("cyberAiForm"),input=$("cyberAiInput"),messagesNode=$("cyberAiMessages"),send=$("cyberAiSend");
  if(!launch||!panel||!form||!input||!messagesNode||!send)return;
  const history=[];
+ let welcomed=false;
  function addMessage(role,text){const node=document.createElement("div");node.className="cyber-ai-message "+role;node.textContent=text;messagesNode.append(node);messagesNode.scrollTop=messagesNode.scrollHeight;}
- launch.addEventListener("click",()=>{panel.hidden=false;input.focus();});
+ launch.addEventListener("click",()=>{panel.hidden=false;if(!welcomed){welcomed=true;addMessage("assistant",lang==="ar"?"مرحباً بك. أنا المساعد الذكي المدمج في منصة الاستخبارات السيبرانية. أساعدك في تحليل الثغرات والتهديدات والتحقق من المصادر وتقديم إرشادات دفاعية بالعربية والإنجليزية. كيف أستطيع مساعدتك؟":"Welcome. I am the built-in assistant for this cyber intelligence platform. I help analyze vulnerabilities and threats, verify sources, and provide defensive guidance in Arabic and English. How can I help?");}input.focus();});
  close?.addEventListener("click",()=>{panel.hidden=true;});
  form.addEventListener("submit",async event=>{
   event.preventDefault();const question=input.value.trim();if(!question||send.disabled)return;
@@ -889,12 +890,14 @@ loadKev();
    const answer=String(data.answer||"");history.push({role:"assistant",content:answer});addMessage("assistant",answer);
    if(data.sources){
     const s=data.sources;const stamp=s.retrievedAt?new Date(s.retrievedAt).toLocaleString(lang==="ar"?"ar-IQ":"en-US",{dateStyle:"medium",timeStyle:"short"}):"";
-    const statusLabel=(v)=>v==="found"||v==="listed"?"تم التحقق":v==="not_listed"?"غير مدرجة":v==="not_found"?"لم يعثر على سجل":"غير متاح";
+    const statusLabel=(v)=>{const ar={found:"تم العثور على سجل",listed:"مدرجة في الكتالوج",not_listed:"غير مدرجة في الكتالوج",not_found:"لم يعثر على سجل",unavailable:"غير متاح"};const en={found:"Record found",listed:"Listed in catalog",not_listed:"Not listed in catalog",not_found:"No record found",unavailable:"Unavailable"};const key=String(v||"").startsWith("upstream_")?"unavailable":String(v||"");return (lang==="ar"?ar[key]:en[key])||(lang==="ar"?"تعذر التحقق":"Verification unavailable");};
     const meta=document.createElement("div");meta.className="cyber-ai-message assistant";
     meta.innerHTML="";
     const heading=document.createElement("b");heading.textContent=lang==="ar"?"حالة المصادر الحية":"Live source status";meta.append(heading);
-    const time=document.createElement("div");time.textContent=(lang==="ar"?"وقت جلب البيانات: ":"Retrieved: ")+stamp;meta.append(time);
-    [[s.nvd,s.nvd?.status],[s.cisaKev,s.cisaKev?.status]].forEach(([source,status])=>{if(!source)return;const line=document.createElement("div");const link=document.createElement("a");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=source.name;line.append(link,document.createTextNode(" — "+(lang==="ar"?statusLabel(status):status)));meta.append(line);});
+    const time=document.createElement("div");time.textContent=(lang==="ar"?"وقت جلب البيانات: ":"Retrieved at: ")+stamp;meta.append(time);
+    if(s.nvdPublished){const published=document.createElement("div");published.textContent=(lang==="ar"?"تاريخ نشر NVD: ":"NVD published: ")+new Date(s.nvdPublished).toLocaleDateString(lang==="ar"?"ar-IQ":"en-US",{dateStyle:"medium"});meta.append(published);}
+    if(s.nvdLastModified){const modified=document.createElement("div");modified.textContent=(lang==="ar"?"آخر تعديل في NVD: ":"NVD last modified: ")+new Date(s.nvdLastModified).toLocaleDateString(lang==="ar"?"ar-IQ":"en-US",{dateStyle:"medium"});meta.append(modified);}
+    [[s.nvd,s.nvd?.status],[s.cisaKev,s.cisaKev?.status]].forEach(([source,status])=>{if(!source)return;const line=document.createElement("div");const link=document.createElement("a");link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=source.name;line.append(link,document.createTextNode(" — "+statusLabel(status)));meta.append(line);});
     messagesNode.append(meta);messagesNode.scrollTop=messagesNode.scrollHeight;
    }
   }catch(error){pending.remove();addMessage("assistant",String(error.message||"Service unavailable."));}

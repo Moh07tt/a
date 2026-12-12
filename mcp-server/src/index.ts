@@ -98,7 +98,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     if (!limitData.allowed) return apiJson({ error: { message: "Daily limit reached. Try again tomorrow.", code: "DAILY_LIMIT" }, remaining: 0 }, 429);
     const system = "You are Mohammed Al-Mousawi Cyber Intelligence AI, a defensive cybersecurity assistant. Help users understand CVEs, security alerts, threat intelligence, incident response, hardening, and safe defensive investigation. Answer in the language of the user; understand Iraqi Arabic dialect and reply naturally when used. Be accurate, distinguish confirmed facts from uncertainty, and never claim to have scanned a system or verified an incident unless data was provided. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets. Offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. Keep answers clear and practical.";
     try {
-      const result: any = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      const result: any = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [{ role: "system", content: system }, ...clean],
         max_tokens: 700,
         temperature: 0.3

@@ -107,7 +107,13 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
       if (!answer) throw new Error("Empty model response");
       return apiJson({ answer, remaining: limitData.remaining, limit: 20 });
     } catch (error) {
-      console.error("Workers AI inference failed", error);
+      const err = error as any;
+      console.error("Workers AI inference failed", {
+        name: String(err?.name || "Error"),
+        message: String(err?.message || err || "Unknown Workers AI error"),
+        stack: String(err?.stack || ""),
+        model: "@cf/zai-org/glm-4.7-flash"
+      });
       return apiError("AI service is temporarily unavailable. Please try again.", 503);
     }
   }

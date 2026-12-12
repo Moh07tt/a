@@ -267,7 +267,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     try {
       const result: any = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [{ role: "system", content: system + sourceContext }, ...clean],
-        max_completion_tokens: 700,
+        max_completion_tokens: 1200,
         temperature: 0.3,
         chat_template_kwargs: { enable_thinking: false }
       });

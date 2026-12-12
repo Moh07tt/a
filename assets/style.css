@@ -859,3 +859,22 @@ input,select,textarea,button{max-width:100%}
 @media(max-width:720px){
   .hero-art{max-height:none;width:100%!important;height:auto!important}
 }
+
+/* Floating defensive AI assistant */
+.cyber-ai-launcher{position:fixed;z-index:1100;bottom:22px;right:22px;border:1px solid #438bd0;border-radius:999px;background:linear-gradient(135deg,#1766ad,#12345b);color:#fff;padding:13px 19px;font-weight:700;box-shadow:0 8px 30px #0008;cursor:pointer}
+.cyber-ai-panel{position:fixed;z-index:1101;right:22px;bottom:82px;width:min(390px,calc(100vw - 28px));height:min(560px,calc(100dvh - 110px));background:#0c1726;border:1px solid #2b4563;border-radius:15px;box-shadow:0 18px 60px #000b;display:flex;flex-direction:column;overflow:hidden}
+.cyber-ai-panel[hidden]{display:none}
+.cyber-ai-head{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#12243a;border-bottom:1px solid #29415c}
+.cyber-ai-head b,.cyber-ai-head small{display:block}.cyber-ai-head b{font-size:13px}.cyber-ai-head small,.cyber-ai-foot{font-size:10px;color:#8da3bd;margin-top:5px}
+.cyber-ai-head button{background:none;border:0;color:#dceaff;font-size:25px;cursor:pointer}
+.cyber-ai-messages{flex:1;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:10px}
+.cyber-ai-message{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;font-size:12px;padding:10px 12px;border-radius:11px;max-width:92%}
+.cyber-ai-message.assistant{background:#15283e;border:1px solid #29415c;align-self:flex-start;color:#e4efff}
+.cyber-ai-message.user{background:#174b7c;align-self:flex-end;color:#fff}
+.cyber-ai-form{display:flex;gap:8px;padding:10px;border-top:1px solid #263b54}
+.cyber-ai-form textarea{flex:1;resize:none;min-width:0;background:#101f31;color:#eef5ff;border:1px solid #2a405b;border-radius:8px;padding:9px;font:inherit;font-size:12px}
+.cyber-ai-form button{background:#247bc2;color:#fff;border:0;border-radius:8px;padding:0 14px;font-weight:700}
+.cyber-ai-form button:disabled{opacity:.55}
+.cyber-ai-foot{display:block;padding:0 12px 10px;text-align:center}
+[dir=rtl] .cyber-ai-launcher{right:auto;left:22px}[dir=rtl] .cyber-ai-panel{right:auto;left:22px}
+@media(max-width:600px){.cyber-ai-launcher{bottom:14px;right:14px}.cyber-ai-panel{right:14px;bottom:72px;width:calc(100vw - 28px);height:min(70dvh,560px)}[dir=rtl] .cyber-ai-launcher{right:auto;left:14px}[dir=rtl] .cyber-ai-panel{right:auto;left:14px}}

@@ -149,9 +149,16 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     if (!limitData.allowed) return apiJson({ error: { message: "Daily limit reached. Try again tomorrow.", code: "DAILY_LIMIT" }, remaining: 0 }, 429);
     const cveMatch = lastQuestion.match(/\bCVE-\d{4}-\d{4,}\b/i);
     let sourceContext = "";
+    let sourceMeta: any = null;
     if (cveMatch) {
       try {
         const intel = await fetchCveIntelligence(cveMatch[0].toUpperCase());
+        sourceMeta = {
+          cveId: intel.cveId,
+          retrievedAt: intel.retrievedAt,
+          nvd: { status: intel.nvdStatus, name: "NIST NVD", url: intel.nvd?.sourceUrl ?? `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(intel.cveId)}` },
+          cisaKev: { status: intel.cisaKevStatus, name: "CISA KEV", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" }
+        };
         sourceContext = "\n\nVERIFIED LIVE SOURCE DATA (use as factual grounding; do not invent missing fields):\n" + JSON.stringify(intel);
       } catch (sourceError) {
         console.error("CVE intelligence lookup failed", { message: String((sourceError as any)?.message || sourceError), cveId: cveMatch[0].toUpperCase() });
@@ -187,7 +194,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         });
         throw new Error("Empty model response");
       }
-      return apiJson({ answer, remaining: limitData.remaining, limit: 20 });
+      return apiJson({ answer, remaining: limitData.remaining, limit: 20, sources: sourceMeta });
     } catch (error) {
       const err = error as any;
       console.error("Workers AI inference failed", {

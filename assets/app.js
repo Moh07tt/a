@@ -869,3 +869,25 @@ loadKev();
       console.warn('GoatCounter count unavailable', error);
     });
 })();
+
+/* Cloudflare Workers AI chat widget */
+(function(){
+ const launch=$("cyberAiLauncher"),panel=$("cyberAiPanel"),close=$("cyberAiClose"),form=$("cyberAiForm"),input=$("cyberAiInput"),messagesNode=$("cyberAiMessages"),send=$("cyberAiSend");
+ if(!launch||!panel||!form||!input||!messagesNode||!send)return;
+ const history=[];
+ function addMessage(role,text){const node=document.createElement("div");node.className="cyber-ai-message "+role;node.textContent=text;messagesNode.append(node);messagesNode.scrollTop=messagesNode.scrollHeight;}
+ launch.addEventListener("click",()=>{panel.hidden=false;input.focus();});
+ close?.addEventListener("click",()=>{panel.hidden=true;});
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();const question=input.value.trim();if(!question||send.disabled)return;
+  addMessage("user",question);history.push({role:"user",content:question});input.value="";send.disabled=true;send.textContent=lang==="ar"?"جارٍ...":"...";
+  const pending=document.createElement("div");pending.className="cyber-ai-message assistant";pending.textContent=lang==="ar"?"يفكر المساعد...":"Thinking...";messagesNode.append(pending);
+  try{
+   const response=await fetch("https://mohammed-al-safi-mcp.rswl09202.workers.dev/api/v1/ai/chat",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({messages:history.slice(-8)})});
+   const data=await response.json();pending.remove();
+   if(!response.ok){throw new Error(data.error?.message||(response.status===429?(lang==="ar"?"وصلت إلى الحد اليومي.":"Daily limit reached."):"AI request failed."));}
+   const answer=String(data.answer||"");history.push({role:"assistant",content:answer});addMessage("assistant",answer);
+  }catch(error){pending.remove();addMessage("assistant",String(error.message||"Service unavailable."));}
+  finally{send.disabled=false;send.textContent=lang==="ar"?"إرسال":"Send";input.focus();}
+ });
+})();

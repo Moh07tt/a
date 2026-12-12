@@ -292,7 +292,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         });
         throw new Error("Empty model response");
       }
-      return apiJson({ answer, remaining: limitData.remaining, limit: 20, sources: sourceMeta });
+      return apiJson({ answer, remaining: limitData.remaining, limit: 50, sources: sourceMeta });
     } catch (error) {
       const err = error as any;
       console.error("Workers AI inference failed", {
@@ -788,10 +788,10 @@ export class DailyRateLimiter {
     const today = new Date().toISOString().slice(0, 10);
     const key = "count:" + today;
     const current = Number(await this.state.storage.get<number>(key) || 0);
-    if (current >= 20) return Response.json({ allowed: false, remaining: 0 });
+    if (current >= 50) return Response.json({ allowed: false, remaining: 0 });
     const next = current + 1;
     await this.state.storage.put(key, next);
-    return Response.json({ allowed: true, remaining: 20 - next });
+    return Response.json({ allowed: true, remaining: 50 - next });
   }
 }
 

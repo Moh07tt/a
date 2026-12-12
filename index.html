@@ -341,6 +341,14 @@
       <div id="cveDetailBody" class="cve-detail-body"><div class="loading-cell"><span class="spinner"></span>Loading…</div></div>
     </div>
   </section>
+
+  <button id="cyberAiLauncher" class="cyber-ai-launcher" type="button" aria-label="Open cyber intelligence AI">✦ <span>Cyber AI</span></button>
+  <section id="cyberAiPanel" class="cyber-ai-panel" aria-label="Cyber Intelligence AI" hidden>
+    <header class="cyber-ai-head"><div><b>Mohammed Al-Mousawi AI</b><small>Cyber Intelligence Assistant · 20 questions/day</small></div><button id="cyberAiClose" type="button" aria-label="Close">×</button></header>
+    <div id="cyberAiMessages" class="cyber-ai-messages" aria-live="polite"><div class="cyber-ai-message assistant">مرحباً! اسألني عن الثغرات والتنبيهات والأمن السيبراني. لا ترسل كلمات مرور أو مفاتيح سرية.</div></div>
+    <form id="cyberAiForm" class="cyber-ai-form"><textarea id="cyberAiInput" maxlength="1200" rows="2" placeholder="اكتب سؤالك الأمني هنا..." required></textarea><button id="cyberAiSend" type="submit">إرسال</button></form>
+    <small class="cyber-ai-foot">20 سؤالاً يومياً لكل عنوان اتصال · لا ترسل بيانات حساسة</small>
+  </section>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="assets/app.js?v=41"></script>

@@ -147,7 +147,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     const limitResponse = await limiter.fetch("https://limit/check", { method: "POST" });
     const limitData: any = await limitResponse.json();
     if (!limitData.allowed) return apiJson({ error: { message: "Daily limit reached. Try again tomorrow.", code: "DAILY_LIMIT" }, remaining: 0 }, 429);
-    const cveMatch = lastQuestion.match(/\bCVE-\d{4}-\d{4,}\b/i);
+    const cveMatch = [...clean].reverse().filter((message: any) => message.role === "user").map((message: any) => message.content.match(/\bCVE-\d{4}-\d{4,}\b/i)).find(Boolean);
     let sourceContext = "";
     let sourceMeta: any = null;
     if (cveMatch) {
@@ -156,6 +156,8 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         sourceMeta = {
           cveId: intel.cveId,
           retrievedAt: intel.retrievedAt,
+          nvdPublished: intel.nvd?.published ?? null,
+          nvdLastModified: intel.nvd?.lastModified ?? null,
           nvd: { status: intel.nvdStatus, name: "NIST NVD", url: intel.nvd?.sourceUrl ?? `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(intel.cveId)}` },
           cisaKev: { status: intel.cisaKevStatus, name: "CISA KEV", url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog" }
         };
@@ -165,7 +167,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         sourceContext = "\n\nLive NVD/CISA lookup failed. Tell the user live verification is temporarily unavailable and do not guess current CVE facts.";
       }
     }
-    const system = "You are Mohammed Al-Mousawi Cyber Intelligence AI, a defensive cybersecurity assistant. Help users understand CVEs, security alerts, threat intelligence, incident response, hardening, and safe defensive investigation. Answer in the language of the user; understand Iraqi Arabic dialect and reply naturally when used. Be accurate, distinguish confirmed facts from uncertainty, and never claim to have scanned a system or verified an incident unless data was provided. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets. Offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. Keep answers clear and practical. When live NVD/CISA source data is supplied, summarize description, CVSS version/score/severity, publication and modified dates, and CISA KEV status. Explain that absence from KEV is not proof of non-exploitation. Include source names and source URLs. Clearly state when a source lookup is unavailable.";
+    const system = "You are the built-in Cyber Intelligence AI assistant belonging to Mohammed Al-Mousawi Cyber Intelligence. If asked who you are, identify yourself as this platform’s assistant. Do not repeatedly insert the owner or platform name into ordinary answers or vulnerability analyses. Help users with defensive cybersecurity, CVEs, alerts, threat intelligence, incident response, hardening, and safe investigations. Answer in the user’s language; understand Iraqi Arabic dialect and reply naturally. Distinguish verified facts from uncertainty; never claim to scan a system or verify an incident without evidence. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets. Offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. For CVE analyses, report NVD publication date and lastModified date separately from retrieval time. Report ransomware use only when explicitly present in the CISA KEV record; otherwise say not reported or unavailable. Never invent dates, scores, affected versions, campaigns, or source confirmations. CISA KEV listing indicates known exploitation as identified by CISA; absence from KEV does not prove non-exploitation. Include source names and URLs, and state when lookup is unavailable.";
     try {
       const result: any = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [{ role: "system", content: system + sourceContext }, ...clean],

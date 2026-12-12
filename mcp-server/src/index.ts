@@ -72,6 +72,57 @@ function validCveId(value: string) {
   return /^CVE-\d{4}-\d{4,}$/i.test(value);
 }
 
+async function fetchCveIntelligence(cveId: string) {
+  const nvdUrl = new URL(NVD_API);
+  nvdUrl.searchParams.set("cveIds", cveId);
+  nvdUrl.searchParams.set("resultsPerPage", "1");
+
+  const [nvdResult, kevResult] = await Promise.allSettled([
+    fetch(nvdUrl, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 300, cacheEverything: true } } as RequestInit),
+    fetch(CISA_KEV, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(9000), cf: { cacheTtl: 300, cacheEverything: true } } as RequestInit),
+  ]);
+
+  let nvd: any = null;
+  let nvdStatus = "unavailable";
+  if (nvdResult.status === "fulfilled" && nvdResult.value.ok) {
+    const payload = await nvdResult.value.json() as any;
+    const cve = payload?.vulnerabilities?.[0]?.cve;
+    if (cve) {
+      const description = (cve.descriptions ?? []).find((item: any) => item.lang === "en")?.value ?? (cve.descriptions ?? [])[0]?.value ?? "";
+      const metric = cve.metrics?.cvssMetricV40?.[0]?.cvssData ?? cve.metrics?.cvssMetricV31?.[0]?.cvssData ?? cve.metrics?.cvssMetricV30?.[0]?.cvssData ?? cve.metrics?.cvssMetricV2?.[0]?.cvssData;
+      nvd = {
+        id: cve.id, published: cve.published, lastModified: cve.lastModified, status: cve.vulnStatus,
+        description: String(description).slice(0, 1800),
+        cvss: metric ? { version: metric.version, score: metric.baseScore, severity: metric.baseSeverity, vector: metric.vectorString } : null,
+        weaknesses: (cve.weaknesses ?? []).flatMap((item: any) => item.description ?? []).filter((item: any) => item.lang === "en").map((item: any) => item.value).slice(0, 8),
+        references: (cve.references ?? []).slice(0, 8).map((item: any) => ({ url: item.url, source: item.source, tags: item.tags ?? [] })),
+        source: "NIST NVD", sourceUrl: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(cveId)}`
+      };
+      nvdStatus = "found";
+    } else nvdStatus = "not_found";
+  } else if (nvdResult.status === "fulfilled") nvdStatus = `upstream_${nvdResult.value.status}`;
+
+  let kev: any = null;
+  let kevStatus = "unavailable";
+  if (kevResult.status === "fulfilled" && kevResult.value.ok) {
+    const catalog = await kevResult.value.json() as any;
+    const row = (catalog.vulnerabilities ?? []).find((item: any) => String(item.cveID).toUpperCase() === cveId);
+    kev = row ? {
+      cveID: row.cveID, vendorProject: row.vendorProject, product: row.product, vulnerabilityName: row.vulnerabilityName,
+      dateAdded: row.dateAdded, dueDate: row.dueDate, knownRansomwareCampaignUse: row.knownRansomwareCampaignUse,
+      requiredAction: row.requiredAction, notes: row.notes, source: "CISA KEV",
+      sourceUrl: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    } : null;
+    kevStatus = row ? "listed" : "not_listed";
+  } else if (kevResult.status === "fulfilled") kevStatus = `upstream_${kevResult.value.status}`;
+
+  return {
+    cveId, retrievedAt: new Date().toISOString(), nvdStatus, nvd,
+    cisaKevStatus: kevStatus, cisaKev: kev,
+    interpretation: "CISA KEV listing means CISA identifies this vulnerability as known exploited. Absence from KEV does not prove it is never exploited."
+  };
+}
+
 async function handlePublicApi(request: Request, env: Env): Promise<Response> {
   if (request.method === "OPTIONS") return apiJson({ ok: true });
   const url = new URL(request.url);
@@ -96,10 +147,21 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     const limitResponse = await limiter.fetch("https://limit/check", { method: "POST" });
     const limitData: any = await limitResponse.json();
     if (!limitData.allowed) return apiJson({ error: { message: "Daily limit reached. Try again tomorrow.", code: "DAILY_LIMIT" }, remaining: 0 }, 429);
-    const system = "You are Mohammed Al-Mousawi Cyber Intelligence AI, a defensive cybersecurity assistant. Help users understand CVEs, security alerts, threat intelligence, incident response, hardening, and safe defensive investigation. Answer in the language of the user; understand Iraqi Arabic dialect and reply naturally when used. Be accurate, distinguish confirmed facts from uncertainty, and never claim to have scanned a system or verified an incident unless data was provided. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets. Offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. Keep answers clear and practical.";
+    const cveMatch = lastQuestion.match(/\bCVE-\d{4}-\d{4,}\b/i);
+    let sourceContext = "";
+    if (cveMatch) {
+      try {
+        const intel = await fetchCveIntelligence(cveMatch[0].toUpperCase());
+        sourceContext = "\n\nVERIFIED LIVE SOURCE DATA (use as factual grounding; do not invent missing fields):\n" + JSON.stringify(intel);
+      } catch (sourceError) {
+        console.error("CVE intelligence lookup failed", { message: String((sourceError as any)?.message || sourceError), cveId: cveMatch[0].toUpperCase() });
+        sourceContext = "\n\nLive NVD/CISA lookup failed. Tell the user live verification is temporarily unavailable and do not guess current CVE facts.";
+      }
+    }
+    const system = "You are Mohammed Al-Mousawi Cyber Intelligence AI, a defensive cybersecurity assistant. Help users understand CVEs, security alerts, threat intelligence, incident response, hardening, and safe defensive investigation. Answer in the language of the user; understand Iraqi Arabic dialect and reply naturally when used. Be accurate, distinguish confirmed facts from uncertainty, and never claim to have scanned a system or verified an incident unless data was provided. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets. Offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. Keep answers clear and practical. When live NVD/CISA source data is supplied, summarize description, CVSS version/score/severity, publication and modified dates, and CISA KEV status. Explain that absence from KEV is not proof of non-exploitation. Include source names and source URLs. Clearly state when a source lookup is unavailable.";
     try {
       const result: any = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
-        messages: [{ role: "system", content: system }, ...clean],
+        messages: [{ role: "system", content: system + sourceContext }, ...clean],
         max_completion_tokens: 700,
         temperature: 0.3,
         chat_template_kwargs: { enable_thinking: false }

@@ -100,11 +100,31 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
     try {
       const result: any = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [{ role: "system", content: system }, ...clean],
-        max_tokens: 700,
-        temperature: 0.3
+        max_completion_tokens: 700,
+        temperature: 0.3,
+        chat_template_kwargs: { enable_thinking: false }
       });
-      const answer = String(result?.response ?? result?.choices?.[0]?.message?.content ?? "").trim();
-      if (!answer) throw new Error("Empty model response");
+      const content = result?.response
+        ?? result?.choices?.[0]?.message?.content
+        ?? result?.result?.response
+        ?? result?.result?.choices?.[0]?.message?.content
+        ?? result?.message?.content
+        ?? result?.output_text
+        ?? result?.content;
+      const answer = typeof content === "string"
+        ? content.trim()
+        : Array.isArray(content)
+          ? content.map((part: any) => typeof part === "string" ? part : part?.text || "").join("\\n").trim()
+          : "";
+      if (!answer) {
+        console.error("Workers AI returned no text", {
+          resultType: typeof result,
+          resultKeys: result && typeof result === "object" ? Object.keys(result) : [],
+          choiceKeys: result?.choices?.[0] && typeof result.choices[0] === "object" ? Object.keys(result.choices[0]) : [],
+          messageKeys: result?.choices?.[0]?.message && typeof result.choices[0].message === "object" ? Object.keys(result.choices[0].message) : []
+        });
+        throw new Error("Empty model response");
+      }
       return apiJson({ answer, remaining: limitData.remaining, limit: 20 });
     } catch (error) {
       const err = error as any;

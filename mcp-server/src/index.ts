@@ -36,14 +36,14 @@ async function fetchApacheLog4jReleaseInfo() {
     if (!response.ok) throw new Error(`Apache download page returned ${response.status}`);
     const html = await response.text();
     const pageText = html
-      .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
-      .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
       .replace(/<[^>]+>/g, " ")
       .replace(/&nbsp;|&#160;/gi, " ")
       .replace(/&amp;/gi, "&")
-      .replace(/\\s+/g, " ");
-    const latestMatch = pageText.match(/Latest\\s*\\(?\\s*(\\d+\\.\\d+\\.\\d+)\\s*\\)?/i);
-    const ltsMatch = pageText.match(/Long[- ]term support,?\\s*LTS\\s*\\(?\\s*(\\d+\\.\\d+\\.\\d+)\\s*\\)?/i);
+      .replace(/\s+/g, " ");
+    const latestMatch = pageText.match(/Latest\s*\(?\s*(\d+\.\d+\.\d+)\s*\)?/i);
+    const ltsMatch = pageText.match(/Long[- ]term support,?\s*LTS\s*\(?\s*(\d+\.\d+\.\d+)\s*\)?/i);
     if (!latestMatch && !ltsMatch) throw new Error("Could not parse release versions from Apache page");
     return {
       status: "available",

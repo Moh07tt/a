@@ -90,11 +90,32 @@ async function fetchCveIntelligence(cveId: string) {
     if (cve) {
       const description = (cve.descriptions ?? []).find((item: any) => item.lang === "en")?.value ?? (cve.descriptions ?? [])[0]?.value ?? "";
       const metric = cve.metrics?.cvssMetricV40?.[0]?.cvssData ?? cve.metrics?.cvssMetricV31?.[0]?.cvssData ?? cve.metrics?.cvssMetricV30?.[0]?.cvssData ?? cve.metrics?.cvssMetricV2?.[0]?.cvssData;
+      const affected: any[] = [];
+      const collectAffected = (node: any) => {
+        if (!node || typeof node !== "object") return;
+        if (Array.isArray(node)) { node.forEach(collectAffected); return; }
+        if (Array.isArray(node.cpeMatch)) {
+          for (const match of node.cpeMatch) {
+            if (match.vulnerable && match.criteria) affected.push({
+              criteria: match.criteria,
+              versionStartIncluding: match.versionStartIncluding ?? null,
+              versionStartExcluding: match.versionStartExcluding ?? null,
+              versionEndIncluding: match.versionEndIncluding ?? null,
+              versionEndExcluding: match.versionEndExcluding ?? null,
+            });
+          }
+        }
+        Object.values(node).forEach((value: any) => {
+          if (value && typeof value === "object") collectAffected(value);
+        });
+      };
+      collectAffected(cve.configurations);
       nvd = {
         id: cve.id, published: cve.published, lastModified: cve.lastModified, status: cve.vulnStatus,
         description: String(description).slice(0, 1800),
         cvss: metric ? { version: metric.version, score: metric.baseScore, severity: metric.baseSeverity, vector: metric.vectorString } : null,
         weaknesses: (cve.weaknesses ?? []).flatMap((item: any) => item.description ?? []).filter((item: any) => item.lang === "en").map((item: any) => item.value).slice(0, 8),
+        affected: affected.slice(0, 30),
         references: (cve.references ?? []).slice(0, 8).map((item: any) => ({ url: item.url, source: item.source, tags: item.tags ?? [] })),
         source: "NIST NVD", sourceUrl: `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(cveId)}`
       };
@@ -167,7 +188,7 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
         sourceContext = "\n\nLive NVD/CISA lookup failed. Tell the user live verification is temporarily unavailable and do not guess current CVE facts.";
       }
     }
-    const system = "You are the built-in Cyber Intelligence AI assistant of this platform. If asked who you are, identify yourself briefly as the platform assistant. In normal answers, do not introduce yourself, mention the platform owner, or repeat the platform brand; start directly with the analysis. Help with defensive cybersecurity, CVEs, alerts, threat intelligence, incident response, hardening, and safe investigations. Answer in the user's language and understand Iraqi Arabic. Distinguish verified facts from uncertainty. Never claim to scan a system or verify an incident without evidence. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets; offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. For CVE reports, separate NVD publication date, NVD last-modified date, and current retrieval time. Translate CISA KEV Due Date as الموعد النهائي للمعالجة, never تاريخ الاستنفاد. State CISA Date Added separately. A KEV listing means CISA added the vulnerability based on evidence of exploitation known at the time of listing; do not say or imply that exploitation is happening right now unless a current dated source explicitly confirms ongoing activity. For knownRansomwareCampaignUse, translate Known as معروف/موثق في سجل CISA, not merely reported; explicitly say this field does not establish current activity. If the field is Unknown or absent, do not infer ransomware use. Never invent dates, scores, affected versions, campaigns, or source confirmations. Absence from KEV does not prove non-exploitation. Include direct source names and URLs, and state when lookup is unavailable. Keep reports structured, concise, and actionable; avoid unsupported certainty and repetitive introductions.";
+    const system = "You are the built-in Cyber Intelligence AI assistant of this platform. If asked who you are, identify yourself briefly as the platform assistant. In normal answers, do not introduce yourself, mention the platform owner, or repeat the platform brand; start directly with the analysis. Help with defensive cybersecurity, CVEs, alerts, threat intelligence, incident response, hardening, and safe investigations. Answer in the user's language and understand Iraqi Arabic. Distinguish verified facts from uncertainty. Never claim to scan a system or verify an incident without evidence. Do not provide instructions for unauthorized access, malware deployment, credential theft, evasion, or exploitation against real targets; offer safe defensive alternatives. Never request passwords, API keys, recovery codes, or sensitive personal data. For CVE reports, separate NVD publication date, NVD last-modified date, and current retrieval time. Translate CISA KEV Due Date as الموعد النهائي للمعالجة, never تاريخ الاستنفاد. State CISA Date Added separately. A KEV listing means CISA added the vulnerability based on evidence of exploitation known at the time of listing; it does not prove exploitation is ongoing now. Never describe a KEV-listed CVE as currently targeted or actively exploited unless a current, dated source explicitly confirms activity in the relevant period; state the source date and scope. For knownRansomwareCampaignUse, translate Known as معروف/موثق في سجل CISA and explicitly say the field records known ransomware-campaign use but does not establish current activity. If the field is Unknown or absent, do not infer ransomware use. For affected software versions, use the NVD affected CPE/version boundaries supplied in the live source data and corroborating vendor advisories. If exact version ranges are absent or ambiguous, say so and direct administrators to the vendor advisory; never invent a range. Do not recommend a historical first fix as a universally safe current target. In particular, do not say Log4j 2.15.0 alone is sufficient or recommend simply upgrading to 2.15.0; explain that 2.15.0 was an early mitigation release and advise moving to a currently supported, vendor-patched Log4j 2 release after checking the vendor's current guidance and compatibility. Do not present disabling JNDI alone as a substitute for patching. Never invent dates, scores, affected versions, campaigns, or source confirmations. Absence from KEV does not prove non-exploitation. Include direct source names and URLs, and state when lookup is unavailable. Keep reports structured, concise, and actionable; avoid unsupported certainty and repetitive introductions.";
     try {
       const result: any = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [{ role: "system", content: system + sourceContext }, ...clean],

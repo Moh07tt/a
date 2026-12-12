@@ -75,7 +75,7 @@ function validCveId(value: string) {
 async function handlePublicApi(request: Request, env: Env): Promise<Response> {
   if (request.method === "OPTIONS") return apiJson({ ok: true });
   const url = new URL(request.url);
-  const path = url.pathname.replace(/\\/+$/, "") || "/";
+  const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/api/v1/ai/chat") {
     if (request.method !== "POST") return apiError("Method not allowed. Use POST.", 405);
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -112,8 +112,6 @@ async function handlePublicApi(request: Request, env: Env): Promise<Response> {
   }
   if (request.method !== "GET") return apiError("Method not allowed. Use GET.", 405);
 
-  const url = new URL(request.url);
-  const path = url.pathname.replace(/\/+$/, "") || "/";
   if (path === "/api/v1/otx/status") {
     if (!env.OTX_API_KEY) return apiJson({ error: { message: "AlienVault OTX is not configured. Add OTX_API_KEY as a Worker secret." } }, 503);
     const upstream = await fetch("https://otx.alienvault.com/api/v1/pulses/subscribed?limit=10", {

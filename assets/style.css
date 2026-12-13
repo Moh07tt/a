@@ -1740,3 +1740,23 @@ button,.outline-button,.primary-button{min-height:40px}
   #panel-security-tools .ioc-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
   #panel-security-tools .ioc-form>*{width:100%!important;min-width:0!important}
 }
+
+
+/* Security Checkup heading: separate Arabic and English lines on narrow screens */
+#panel-security-tools .panel-heading{align-items:flex-start!important;gap:14px!important}
+#panel-security-tools .panel-heading>div{min-width:0!important;flex:1 1 auto!important}
+#panel-security-tools .panel-heading h2{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;line-height:1.35!important;overflow-wrap:anywhere!important}
+#panel-security-tools .panel-heading h2 span[dir="rtl"]{display:block!important;width:100%!important;text-align:right!important}
+#panel-security-tools .panel-heading h2 span[dir="ltr"]{display:block!important;width:100%!important;text-align:left!important;font-size:.78em!important;color:#b7c9dc!important;font-weight:650!important}
+@media screen and (max-width:720px){
+ #panel-security-tools .panel-heading{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important}
+ #panel-security-tools .panel-heading h2{font-size:clamp(20px,5.2vw,25px)!important}
+ #panel-security-tools .panel-heading h2 span[dir="ltr"]{font-size:15px!important}
+ #panel-security-tools .panel-heading>.pill{align-self:flex-start!important}
+ #panel-security-tools .panel-heading p{font-size:13px!important;line-height:1.8!important}
+ #panel-security-tools .security-tool-card{margin:12px 0!important}
+ #panel-security-tools .security-tool-title{align-items:flex-start!important}
+ #panel-security-tools .security-tool-title b{font-size:15px!important}
+ #panel-security-tools .security-tool-title small{font-size:12px!important}
+ #panel-security-tools .notice{overflow-wrap:anywhere!important}
+}

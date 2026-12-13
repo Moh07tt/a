@@ -1062,3 +1062,37 @@ input,select,textarea,button{max-width:100%}
  .ur-shield{top:34%;width:130px;height:150px}.ur-caption{left:12px;bottom:12px;transform:scale(.8);transform-origin:left bottom}
 }
 @media(prefers-reduced-motion:reduce){.ur-stars,.ur-lamassu,.ur-zig,.ur-shield,.ur-circuit,.ur-scanline{animation:none!important}}
+
+
+/* Definitive fix: override legacy hero first-child sizing rules on Safari/iPad */
+.hero.hero{position:relative!important;display:block!important;overflow:hidden!important;background:#06162b!important}
+.hero.hero > .hero-visual{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  min-width:100%!important;max-width:none!important;
+  margin:0!important;padding:0!important;
+  z-index:1!important;visibility:visible!important;opacity:1!important;
+  overflow:hidden!important;
+  background:radial-gradient(ellipse at 50% 42%,#14547e 0%,#092744 48%,#061426 82%,#040c18 100%)!important;
+}
+.hero.hero > .hero-visual > .ur-scene{
+  position:absolute!important;inset:0!important;
+  display:block!important;width:100%!important;height:100%!important;
+  visibility:visible!important;opacity:1!important;z-index:1!important;
+}
+.hero.hero > .hero-copy{
+  position:absolute!important;right:0!important;top:0!important;bottom:0!important;
+  width:48%!important;margin:0!important;z-index:3!important;
+}
+.hero.hero > .hero-visual .ur-lamassu,
+.hero.hero > .hero-visual .ur-zig,
+.hero.hero > .hero-visual .ur-shield,
+.hero.hero > .hero-visual .ur-stars,
+.hero.hero > .hero-visual .ur-horizon,
+.hero.hero > .hero-visual .ur-caption{
+  visibility:visible!important;opacity:1!important;
+}
+@media(max-width:720px){
+ .hero.hero > .hero-visual{width:100%!important;height:100%!important}
+ .hero.hero > .hero-copy{width:100%!important}
+}

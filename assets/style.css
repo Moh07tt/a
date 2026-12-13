@@ -1174,3 +1174,20 @@ input,select,textarea,button{max-width:100%}
  .ur-zig{right:5%!important;bottom:46%!important;width:34%!important;height:42%!important}
  .ur-shield{left:51%!important;top:30%!important;width:112px!important;height:128px!important}
 }
+
+
+/* Uploaded cinematic UR video hero */
+.hero.hero{height:clamp(300px,34vw,390px)!important;min-height:300px!important;position:relative!important;overflow:hidden!important}
+.hero.hero>.hero-visual{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;z-index:1!important;overflow:hidden!important;background:#061426!important}
+.hero-video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;object-fit:cover!important;object-position:center center!important;opacity:.92!important}
+.hero-video-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,12,25,.05) 0%,rgba(3,12,25,.12) 48%,rgba(3,12,25,.9) 72%,rgba(3,12,25,.98) 100%);z-index:2}
+.hero.hero>.hero-copy{position:absolute!important;z-index:3!important;left:auto!important;right:0!important;top:0!important;bottom:0!important;width:43%!important;margin:0!important;padding:34px 38px 34px 24px!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;text-align:right!important;direction:rtl!important;background:transparent!important}
+.hero-copy .eyebrow,.hero-copy h1,.hero-copy p,.hero-copy .hero-meta{width:100%;text-align:right!important}
+.hero-copy .hero-tools-button{display:none!important}
+@media(max-width:720px){
+ .hero.hero{height:360px!important;min-height:360px!important}
+ .hero-video{object-position:43% center!important}
+ .hero-video-shade{background:linear-gradient(0deg,rgba(3,12,25,.98) 0%,rgba(3,12,25,.88) 48%,rgba(3,12,25,.12) 100%)}
+ .hero.hero>.hero-copy{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:55%!important;padding:18px 20px!important;align-items:flex-end!important;text-align:right!important}
+ .hero-copy .eyebrow,.hero-copy h1,.hero-copy p,.hero-copy .hero-meta{text-align:right!important}
+}

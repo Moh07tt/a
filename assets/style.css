@@ -1626,7 +1626,7 @@ button,.outline-button,.primary-button{min-height:40px}
 
 
 /* Mobile header polish: social shortcuts and AI assistant beside the live indicator */
-.top-ai-launcher{display:none}
+.top-ai-launcher{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:42px;min-height:36px;padding:7px 10px;border:1px solid #28627a;border-radius:9px;background:linear-gradient(145deg,#102b3b,#102033);color:#b9f7e5;cursor:pointer}.top-ai-launcher .pulse{width:9px;height:9px;box-shadow:0 0 0 4px #35d6a025,0 0 12px #35d6a0}.top-ai-label{font-size:11px;font-weight:800;letter-spacing:.3px}
 @media screen and (max-width:720px){
   .topbar{height:60px!important;min-height:60px!important;padding:0 8px!important;gap:5px!important}
   .mobile-brand{max-width:40%!important;flex:0 1 40%!important;gap:6px!important}

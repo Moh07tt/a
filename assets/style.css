@@ -1760,3 +1760,25 @@ button,.outline-button,.primary-button{min-height:40px}
  #panel-security-tools .security-tool-title small{font-size:12px!important}
  #panel-security-tools .notice{overflow-wrap:anywhere!important}
 }
+
+
+/* Restore the full portal frame around the Security Tools navigation tab */
+.section-tabs .security-priority-tab,
+.section-tabs .security-priority-tab:not(.active){
+  display:flex!important;
+  border:1px solid #315474!important;
+  border-color:#315474!important;
+  border-style:solid!important;
+  background:linear-gradient(145deg,rgba(16,33,55,.96),rgba(9,20,34,.96))!important;
+  border-radius:11px!important;
+  color:#a9c3dc!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.035),0 3px 10px rgba(0,0,0,.16)!important;
+  font-weight:700!important;
+}
+.section-tabs .security-priority-tab.active{
+  border:1px solid #5b9bd0!important;
+  border-color:#5b9bd0!important;
+  background:linear-gradient(135deg,#1b4a70,#102943)!important;
+  color:#d4eaff!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 0 1px rgba(91,155,208,.18),0 5px 15px rgba(0,0,0,.22)!important;
+}

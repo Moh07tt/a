@@ -1096,3 +1096,81 @@ input,select,textarea,button{max-width:100%}
  .hero.hero > .hero-visual{width:100%!important;height:100%!important}
  .hero.hero > .hero-copy{width:100%!important}
 }
+
+
+/* Clean premium hero: artwork left, all copy right, no decorative glyphs */
+.hero.hero{height:clamp(300px,34vw,390px)!important;min-height:300px!important;background:#061426!important}
+.hero.hero>.hero-visual{
+  width:100%!important;height:100%!important;
+  background:
+    radial-gradient(ellipse at 28% 48%,rgba(14,104,160,.38),transparent 55%),
+    linear-gradient(90deg,#061426 0%,#081b31 56%,#071426 100%)!important;
+}
+.hero.hero>.hero-copy{
+  left:auto!important;right:0!important;width:43%!important;
+  padding:34px 38px 34px 24px!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-end!important;justify-content:center!important;
+  text-align:right!important;
+  direction:rtl!important;
+  background:linear-gradient(90deg,rgba(5,15,29,0),rgba(5,15,29,.86) 24%,rgba(5,15,29,.97) 100%)!important;
+}
+.hero-copy .eyebrow,.hero-copy h1,.hero-copy p,.hero-copy .hero-meta{width:100%;text-align:right!important}
+.hero-copy h1{max-width:520px;margin-right:0!important}
+.hero-copy p{max-width:470px!important}
+.hero-copy .hero-meta{justify-content:flex-start!important;flex-wrap:wrap}
+.hero-copy .hero-tools-button{display:none!important}
+.ur-lamassu{
+  left:7%!important;bottom:12%!important;width:27%!important;height:66%!important;
+  display:block!important;transform:none!important;filter:drop-shadow(0 0 12px rgba(232,183,112,.32));
+  animation:urLamassuGlow 5s ease-in-out infinite alternate;
+}
+.ur-lamassu i{position:absolute;display:block}
+.ur-lamassu .lamassu-wings{
+  left:0;top:23%;width:100%;height:43%;
+  background:repeating-linear-gradient(165deg,#d8b17c 0 5px,#765638 6px 9px,transparent 10px 14px);
+  clip-path:polygon(0 5%,44% 0,67% 30%,100% 42%,73% 66%,45% 100%,20% 78%);
+  filter:drop-shadow(0 0 7px #b17b46);
+}
+.ur-lamassu .lamassu-head{
+  left:39%;top:0;width:27%;height:38%;
+  border:3px solid #e7c18a;border-radius:42% 42% 28% 28%;
+  background:linear-gradient(120deg,#edce9b,#8c603b 68%,#4b3828);
+  box-shadow:0 0 15px rgba(237,186,117,.3);
+}
+.ur-lamassu .lamassu-head:before{
+  content:"";position:absolute;left:12%;right:12%;top:-22%;height:25%;
+  background:linear-gradient(#f1d39e,#8c603b);border:2px solid #d8b17c;border-radius:50% 50% 0 0;
+}
+.ur-lamassu .lamassu-head:after{
+  content:"";position:absolute;left:35%;top:40%;width:5px;height:5px;border-radius:50%;
+  background:#10243a;box-shadow:12px 0 #10243a;
+}
+.ur-lamassu .lamassu-body{
+  left:28%;top:38%;width:52%;height:48%;
+  background:linear-gradient(110deg,#5c422b,#d4a56e 42%,#765034);
+  border:2px solid #c99a62;border-radius:38% 24% 10% 10%;
+  clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);
+}
+.ur-lamassu .lamassu-base{
+  left:13%;bottom:0;width:80%;height:12%;
+  background:linear-gradient(#d3a36b,#62452c);border:1px solid #e3bd88;
+}
+.ur-shield{left:48%!important;top:48%!important;width:clamp(140px,19vw,220px)!important;height:clamp(160px,22vw,245px)!important}
+.shield-lock{position:relative;display:block;width:52px;height:43px;border:4px solid #69dcff;border-radius:8px;margin-top:25px;box-shadow:0 0 18px #16bfff}
+.shield-lock:before{content:"";position:absolute;width:24px;height:25px;left:10px;top:-29px;border:4px solid #69dcff;border-bottom:0;border-radius:16px 16px 0 0}
+.shield-lock:after{content:"";position:absolute;width:7px;height:13px;left:18px;top:10px;border-radius:5px;background:#69dcff;box-shadow:0 0 9px #69dcff}
+.shield-inner small,.ur-caption{display:none!important}
+@media(max-width:720px){
+ .hero.hero{height:360px!important;min-height:360px!important}
+ .hero.hero>.hero-copy{
+   left:0!important;right:0!important;top:auto!important;bottom:0!important;
+   width:100%!important;height:55%!important;padding:18px 20px!important;
+   align-items:flex-end!important;text-align:right!important;
+   background:linear-gradient(0deg,rgba(4,12,24,.98),rgba(4,12,24,.9) 72%,transparent)!important;
+ }
+ .hero-copy .eyebrow,.hero-copy h1,.hero-copy p,.hero-copy .hero-meta{text-align:right!important}
+ .ur-lamassu{left:5%!important;bottom:48%!important;width:30%!important;height:40%!important}
+ .ur-zig{right:5%!important;bottom:46%!important;width:34%!important;height:42%!important}
+ .ur-shield{left:51%!important;top:30%!important;width:112px!important;height:128px!important}
+}

@@ -1542,3 +1542,39 @@ button,.outline-button,.primary-button{min-height:40px}
 .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .stat-card{padding-inline:8px!important}
 }
+
+
+/* Phone screenshot refinements: prevent floating controls from covering dashboard data */
+@media screen and (max-width:720px){
+  .section-tabs{
+    direction:rtl!important;
+    justify-content:flex-start!important;
+    scroll-padding-inline:12px!important;
+  }
+  .section-tab{flex-shrink:0!important}
+  /* Keep the AI launcher in document flow on phones so it never hides KPI cards. */
+  .cyber-ai-launcher{
+    position:relative!important;
+    inset:auto!important;
+    display:flex!important;
+    width:max-content!important;
+    max-width:calc(100% - 24px)!important;
+    min-height:44px!important;
+    margin:18px auto 12px!important;
+    padding:10px 16px!important;
+    z-index:5!important;
+    box-shadow:0 8px 24px rgba(0,0,0,.28)!important;
+  }
+  .cyber-ai-panel{
+    position:fixed!important;
+    left:10px!important;right:10px!important;
+    bottom:12px!important;
+    width:auto!important;
+    max-height:min(68dvh,560px)!important;
+    z-index:1000!important;
+  }
+  .page-content{padding-bottom:14px!important}
+}
+@media screen and (max-width:390px){
+  .cyber-ai-launcher{margin-top:14px!important}
+}

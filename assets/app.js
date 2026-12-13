@@ -251,10 +251,11 @@ function renderTable(){
   }).slice(0,100);
   $("resultCount").textContent=`${filtered.length} ${t("records")}`;
   if(!filtered.length){$("kevTable").innerHTML=`<tr><td colspan="7" class="loading-cell">${t("noResults")}</td></tr>`;return;}
+  const labels=[t("cveId"),t("vendorProduct"),t("vulnerabilityName"),t("dateAdded"),t("dueDate"),t("ransomwareUse"),t("requiredAction")];
   $("kevTable").innerHTML=filtered.map(x=>`<tr>
-    <td><button class="cve-link cve-open-button" type="button" data-cve="${esc(x.cveID)}">${esc(x.cveID)}</button></td>
-    <td class="vendor-cell">${esc(x.vendorProject)}<div class="muted-cell">${esc(x.product)}</div></td>
-    <td>${esc(x.vulnerabilityName)}</td><td>${safeDate(x.dateAdded)}</td><td>${safeDate(x.dueDate)}</td><td><span class="intel-tag ${x.knownRansomwareCampaignUse==="Known"?"tag-warning":"tag-muted"}">${x.knownRansomwareCampaignUse==="Known"?t("ransomwareKnown"):t("ransomwareUnknown")}</span></td><td class="action-cell">${esc(x.requiredAction||t("actionUnavailable"))}</td>
+    <td data-label="${esc(labels[0])}"><button class="cve-link cve-open-button" type="button" data-cve="${esc(x.cveID)}">${esc(x.cveID)}</button></td>
+    <td class="vendor-cell" data-label="${esc(labels[1])}">${esc(x.vendorProject)}<div class="muted-cell">${esc(x.product)}</div></td>
+    <td data-label="${esc(labels[2])}">${esc(x.vulnerabilityName)}</td><td data-label="${esc(labels[3])}">${safeDate(x.dateAdded)}</td><td data-label="${esc(labels[4])}">${safeDate(x.dueDate)}</td><td data-label="${esc(labels[5])}"><span class="intel-tag ${x.knownRansomwareCampaignUse==="Known"?"tag-warning":"tag-muted"}">${x.knownRansomwareCampaignUse==="Known"?t("ransomwareKnown"):t("ransomwareUnknown")}</span></td><td class="action-cell" data-label="${esc(labels[6])}">${esc(x.requiredAction||t("actionUnavailable"))}</td>
   </tr>`).join("");
 }
 

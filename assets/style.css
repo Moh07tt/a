@@ -1623,3 +1623,50 @@ button,.outline-button,.primary-button{min-height:40px}
   .section-tabs{gap:4px!important;padding:6px!important}
   .section-tab{min-height:58px!important;padding:5px 2px!important;font-size:8px!important}
 }
+
+
+/* Mobile header polish: social shortcuts and AI assistant beside the live indicator */
+.top-ai-launcher{display:none}
+@media screen and (max-width:720px){
+  .topbar{height:60px!important;min-height:60px!important;padding:0 8px!important;gap:5px!important}
+  .mobile-brand{max-width:40%!important;flex:0 1 40%!important;gap:6px!important}
+  .mobile-brand .brand-photo{width:29px!important;height:29px!important;flex-basis:29px!important}
+  .mobile-brand b{font-size:10px!important}
+  .top-actions{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important}
+  .mobile-social-topbar{
+    display:flex!important;align-items:center!important;gap:5px!important;
+    flex:0 0 auto!important;padding:0!important;margin:0!important;
+  }
+  .mobile-social-topbar a{
+    display:grid!important;place-items:center!important;
+    width:25px!important;height:30px!important;min-width:25px!important;
+    color:#9fc8ef!important;border:1px solid #29435e!important;
+    border-radius:7px!important;background:#101f31!important;
+  }
+  .mobile-social-topbar svg{width:15px!important;height:15px!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mobile-social-topbar a:nth-child(2) svg,.mobile-social-topbar a:nth-child(3) svg{fill:currentColor;stroke:none}
+  .mobile-live-refresh{display:none!important}
+  .top-ai-launcher{
+    display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important;
+    padding:0!important;gap:4px!important;border:1px solid #28627a!important;
+    border-radius:10px!important;background:linear-gradient(145deg,#102b3b,#102033)!important;
+    color:#b9f7e5!important;box-shadow:0 0 16px rgba(53,214,160,.12)!important;
+    cursor:pointer!important;
+  }
+  .top-ai-launcher .pulse{width:9px!important;height:9px!important;box-shadow:0 0 0 4px #35d6a025,0 0 12px #35d6a0!important}
+  .top-ai-label{font-size:10px!important;font-weight:800!important;letter-spacing:.3px}
+  .lang-button{min-width:43px!important;min-height:36px!important;padding:6px 7px!important;font-size:11px!important}
+  /* The old bottom launcher is no longer used; AI is opened from the green header control. */
+  .cyber-ai-launcher{display:none!important}
+  .cyber-ai-panel{top:68px!important;bottom:10px!important;max-height:none!important;z-index:1000!important}
+}
+@media screen and (max-width:390px){
+  .mobile-brand{max-width:36%!important;flex-basis:36%!important}
+  .mobile-brand b{font-size:9px!important}
+  .mobile-social-topbar{gap:3px!important}
+  .mobile-social-topbar a{width:23px!important;min-width:23px!important}
+  .top-actions{gap:4px!important}
+  .top-ai-launcher{flex-basis:34px!important;width:34px!important;height:34px!important}
+  .lang-button{min-width:40px!important}
+}

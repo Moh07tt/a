@@ -84,7 +84,7 @@ html[dir="rtl"] .cve-reference-list{padding-left:0;padding-right:18px}
   .hero-art{left:-9%;width:75%;height:100%;opacity:.48;object-position:left center}
   .hero>div:first-child{width:100%;position:relative;z-index:2}
 }
-@media(prefers-reduced-motion:reduce){.hero-art{animation:none}}}
+@media(prefers-reduced-motion:reduce){.hero-art{animation:none}}
 
 
 /* Compact, tab-based dashboard navigation */

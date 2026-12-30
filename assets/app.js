@@ -114,6 +114,9 @@ translations.en.globalThreatTitle="Global threat briefings";translations.ar.glob
 translations.en.globalThreatDesc="Recent public advisories from trusted cybersecurity publishers.";translations.ar.globalThreatDesc="أحدث التحذيرات العامة من جهات موثوقة في الأمن السيبراني.";
 translations.en.feedConnecting="Connecting";translations.ar.feedConnecting="جارٍ الاتصال";
 translations.en.globalThreatSource="Source: CISA Cybersecurity Advisories RSS feed.";translations.ar.globalThreatSource="المصدر: موجز التحذيرات السيبرانية من CISA.";
+translations.en.reportedStatus="Reported · not independently verified";translations.ar.reportedStatus="تقرير منشور · لم نتحقق منه مستقلاً";
+translations.en.officialStatus="Official advisory";translations.ar.officialStatus="تحذير رسمي";
+
 translations.en.intelCautionTitle="Verification note";translations.ar.intelCautionTitle="ملاحظة التحقق";
 translations.en.intelCautionText="Publisher advisories are not evidence that a specific organization or country has been compromised.";translations.ar.intelCautionText="التحذيرات المنشورة ليست دليلاً على اختراق مؤسسة أو دولة بعينها.";
 translations.en.cveIntelEyebrow="CVE INTELLIGENCE";translations.ar.cveIntelEyebrow="استخبارات الثغرات";
@@ -549,6 +552,8 @@ function renderThreatList(){
   if(type==="kev"&&!intel.matches.length)return false;
   if(type==="ransomware"&&!intel.ransomware)return false;
   if(type==="critical"&&intel.priorityLevel!=="critical")return false;
+  if(type==="reported"&&item.verificationStatus!=="reported")return false;
+  if(type==="official"&&item.verificationStatus!=="official_advisory")return false;
   return true;
  });
  rows.sort((a,b)=>threatSortHigh?b.intel.priority-a.intel.priority:a.intel.priority-b.intel.priority);
@@ -561,6 +566,11 @@ function renderThreatList(){
   const severity=intel.severity?translations[lang][intel.severity]:translations[lang].noScore;
   const level=lang==="ar"?({critical:"حرج",high:"عالٍ",medium:"متوسط",low:"منخفض"}[intel.priorityLevel]):intel.priorityLevel.toUpperCase();
   const tags=['<span class="intel-tag tag-category">'+esc(category)+'</span>','<span class="intel-tag priority-'+intel.priorityLevel+'">'+esc(lang==="ar"?"أولوية "+level:"Priority "+level)+' · '+intel.priority+'/100</span>'];
+  const statusKey=item.verificationStatus==="official_advisory"?"officialStatus":"reportedStatus";
+  const statusLabel=translations[lang][statusKey]||translations.en.reportedStatus;
+  tags.push('<span class="intel-tag '+(item.verificationStatus==="official_advisory"?"tag-official":"tag-reported")+'">'+esc(statusLabel)+'</span>');
+  const sourceClass=item.sourceReliability==="primary"?(lang==="ar"?"مصدر أولي":"Primary source"):(lang==="ar"?"ناشر إعلامي معروف":"Established media");
+  tags.push('<span class="intel-tag tag-source">'+esc(sourceClass)+'</span>');
   if(intel.severity)tags.push('<span class="intel-tag severity-'+intel.severity.replace("sev","").toLowerCase()+'">'+esc(severity)+' · CVSS '+intel.score.toFixed(1)+'</span>');
   if(intel.infrastructure)tags.push('<span class="intel-tag tag-infra">'+esc(translations[lang].infrastructureFlag)+'</span>');
   if(intel.matches.length)tags.push('<span class="intel-tag tag-kev">'+esc(translations[lang].knownExploited)+'</span>');
@@ -576,14 +586,19 @@ async function loadGlobalThreats(checkNew=false){
  try{
   const res=await fetch("./data/global-threats.json?ts="+Date.now(),{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);
   const payload=await res.json();if(!Array.isArray(payload.items)||!payload.items.length)throw new Error("Empty advisory snapshot");
-  globalAdvisoryItems=payload.items.slice(0,30);renderThreatStats(globalAdvisoryItems);renderThreatList();initSourceCoverageMap();
-  state.textContent=lang==="ar"?"متصل":"Connected";updated.textContent=payload.generatedAt?new Date(payload.generatedAt).toLocaleString(getDisplayLocale()):"";
+  globalAdvisoryItems=payload.items.slice(0,120);renderThreatStats(globalAdvisoryItems);renderThreatList();initSourceCoverageMap();
+  const sources=Array.isArray(payload.sources)?payload.sources:[];
+  const healthy=sources.filter(source=>source.status==="ok").length;
+  const failed=sources.filter(source=>source.status==="error").length;
+  const sourceNode=$("threatFeedSources");
+  if(sourceNode)sourceNode.textContent=(lang==="ar"?"المصادر العاملة: ":"Healthy sources: ")+healthy+"/"+sources.length+(failed?" · "+(lang==="ar"?"غير متاحة: ":"Unavailable: ")+failed:"");
+  state.textContent=lang==="ar"?"متصل":"Connected";updated.textContent=(payload.generatedAt?new Date(payload.generatedAt).toLocaleString(getDisplayLocale()):"")+(payload.refreshIntervalMinutes?" · "+payload.refreshIntervalMinutes+" min":"");
   const ids=globalAdvisoryItems.map(x=>x.url||x.title),previous=JSON.parse(localStorage.getItem("msa-known-advisories")||"null");
   if(previous&&checkNew&&localStorage.getItem("msa-alerts-enabled")==="1"&&"Notification" in window&&Notification.permission==="granted"){
    globalAdvisoryItems.filter(x=>!previous.includes(x.url||x.title)).map(item=>({item,intel:classifyAdvisory(item)})).filter(x=>["critical","high"].includes(x.intel.priorityLevel)).slice(0,3).forEach(({item,intel})=>new Notification(lang==="ar"?"تنبيه تهديد سيبراني جديد":"New cyber threat alert",{body:item.title+" · "+intel.priority+"/100",icon:"./favicon.svg"}));
   }
   localStorage.setItem("msa-known-advisories",JSON.stringify(ids));
- }catch(err){console.warn("CISA advisory snapshot unavailable",err);list.innerHTML='<div class="notice"><b>'+esc(lang==="ar"?"الموجز غير متاح حالياً":"Feed temporarily unavailable")+'</b><span>'+esc(lang==="ar"?"راجع التحذيرات مباشرة من موقع CISA الرسمي.":"Review advisories directly on the official CISA website.")+'</span><a href="https://www.cisa.gov/news-events/cybersecurity-advisories" target="_blank" rel="noopener noreferrer">CISA Cybersecurity Advisories ↗</a></div>';state.textContent=lang==="ar"?"غير متاح":"Unavailable";}
+ }catch(err){console.warn("Global cyber intelligence snapshot unavailable",err);list.innerHTML='<div class="notice"><b>'+esc(lang==="ar"?"الموجز غير متاح حالياً":"Feed temporarily unavailable")+'</b><span>'+esc(lang==="ar"?"تعذر تحميل موجز المصادر حالياً. حاول التحديث لاحقاً وافتح المصادر الرسمية مباشرة.":"The multi-source feed is temporarily unavailable. Retry later and consult publishers directly.")+'</span><a href="https://www.cisa.gov/news-events/cybersecurity-advisories" target="_blank" rel="noopener noreferrer">CISA Cybersecurity Advisories ↗</a></div>';state.textContent=lang==="ar"?"غير متاح":"Unavailable";}
 }
 function initSourceCoverageMap(){
  const node=$("sourceCoverageMap");if(!node||node.dataset.ready==="1")return;

@@ -26,7 +26,7 @@ Repository: https://github.com/Moh07tt/a
 
 ## Automated public data mirror | تحديث البيانات تلقائياً
 
-GitHub Actions refreshes `data/kev.json` from the public CISA KEV feed and `data/global-threats.json` from the CISA Cybersecurity Advisories RSS feed every six hours. The dashboard reads same-origin snapshots from GitHub Pages. Browser alerts poll the published advisory snapshot while the page remains open; they are not background push notifications. The map shows country-level source coverage only, not attack origins or victims. The global feed displays original publisher links and does not infer local compromise from a general advisory.
+GitHub Actions refreshes `data/kev.json` from the public CISA KEV feed and `data/global-threats.json` from eight public RSS/Atom feeds every two hours. The global feed includes official advisories (CISA and UK NCSC) plus reporting from BleepingComputer, The Hacker News, The Record, Krebs on Security, Dark Reading and Help Net Security. News reports are retained even when they are not independently verified; the UI labels them as reported/unverified and distinguishes them from official advisories. Source class describes publisher type, not proof that an incident occurred. Feed health is recorded per source, and future-dated entries are excluded. The dashboard reads same-origin snapshots from GitHub Pages. Browser alerts poll the published snapshot while the site remains open; they are not background push notifications. The map shows country-level source coverage only, not attack origins or victims.
 
 The workflow uses only GitHub-hosted workflow execution and public data. GitHub Actions usage is subject to the account's current plan limits and GitHub policies.
 
@@ -49,7 +49,7 @@ The public site is hosted with GitHub Pages from `main` and `/(root)`. Keep `ind
 - CISA Known Exploited Vulnerabilities: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 - NIST National Vulnerability Database: https://nvd.nist.gov/
 - MITRE ATT&CK: https://attack.mitre.org/
-- Iraqi National Cybersecurity Center: https://ncc.gov.iq/
+- Iraqi National Cybersecurity Center: https://ncc.gov.iq/\n- BleepingComputer: https://www.bleepingcomputer.com/feed/\n- The Hacker News: https://feeds.feedburner.com/TheHackersNews\n- The Record: https://therecord.media/feed\n- Krebs on Security: https://krebsonsecurity.com/feed/\n- Dark Reading: https://www.darkreading.com/rss.xml\n- UK NCSC: https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml\n- Help Net Security: https://www.helpnetsecurity.com/feed/
 
 Each source retains ownership of its own data and content. Review source-specific terms before reusing or redistributing upstream material.
 

@@ -113,12 +113,12 @@ translations.en.globalThreatEyebrow="GLOBAL THREAT INTELLIGENCE";translations.ar
 translations.en.globalThreatTitle="Global threat briefings";translations.ar.globalThreatTitle="موجز التهديدات العالمية";
 translations.en.globalThreatDesc="Recent public advisories from trusted cybersecurity publishers.";translations.ar.globalThreatDesc="أحدث التحذيرات العامة من جهات موثوقة في الأمن السيبراني.";
 translations.en.feedConnecting="Connecting";translations.ar.feedConnecting="جارٍ الاتصال";
-translations.en.globalThreatSource="Source: CISA Cybersecurity Advisories RSS feed.";translations.ar.globalThreatSource="المصدر: موجز التحذيرات السيبرانية من CISA.";
+translations.en.globalThreatSource="Sources: CISA, UK NCSC and established cybersecurity news publishers.";translations.ar.globalThreatSource="المصادر: CISA وUK NCSC وناشرون متخصصون في الأمن السيبراني.";
 translations.en.reportedStatus="Reported · not independently verified";translations.ar.reportedStatus="تقرير منشور · لم نتحقق منه مستقلاً";
 translations.en.officialStatus="Official advisory";translations.ar.officialStatus="تحذير رسمي";
 
 translations.en.intelCautionTitle="Verification note";translations.ar.intelCautionTitle="ملاحظة التحقق";
-translations.en.intelCautionText="Publisher advisories are not evidence that a specific organization or country has been compromised.";translations.ar.intelCautionText="التحذيرات المنشورة ليست دليلاً على اختراق مؤسسة أو دولة بعينها.";
+translations.en.intelCautionText="News reports may be unconfirmed. Publisher reputation is not proof of an incident; verify primary sources before acting.";translations.ar.intelCautionText="قد تكون التقارير الإخبارية غير مؤكدة. سمعة الناشر لا تثبت وقوع الحادثة؛ تحقق من المصادر الأولية قبل اتخاذ أي إجراء.";
 translations.en.cveIntelEyebrow="CVE INTELLIGENCE";translations.ar.cveIntelEyebrow="استخبارات الثغرات";
 translations.en.cveIntelTitle="Vulnerability intelligence";translations.ar.cveIntelTitle="استخبارات الثغرات الأمنية";
 translations.en.cveIntelDesc="Search the CISA exploited-vulnerability catalog and open technical records.";translations.ar.cveIntelDesc="ابحث في كتالوج CISA للثغرات المستغلة وافتح السجلات التقنية.";
@@ -538,7 +538,7 @@ function classifyAdvisory(item){
 function renderThreatStats(items){
  const node=$("globalThreatStats");if(!node)return;
  const data=items.map(classifyAdvisory);
- const stats=[[items.length,lang==="ar"?"تحذيرات معروضة":"Advisories shown"],[data.filter(x=>x.infrastructure).length,lang==="ar"?"مؤشرات بنية تحتية":"Infrastructure signals"],[data.filter(x=>x.matches.length).length,lang==="ar"?"مطابقة KEV":"KEV matches"],[data.filter(x=>x.priorityLevel==="critical").length,lang==="ar"?"أولوية حرجة":"Critical priority"]];
+ const stats=[[items.length,lang==="ar"?"عناصر معروضة":"Items shown"],[items.filter(x=>x.verificationStatus==="reported").length,lang==="ar"?"تقارير غير متحققة":"Unverified reports"],[items.filter(x=>x.verificationStatus==="official_advisory").length,lang==="ar"?"تحذيرات رسمية":"Official advisories"],[data.filter(x=>x.priorityLevel==="critical").length,lang==="ar"?"أولوية حرجة":"Critical priority"]];
  node.innerHTML=stats.map(([n,label])=>'<div class="intel-stat"><b>'+n+'</b><span>'+esc(label)+'</span></div>').join("");
 }
 let globalAdvisoryItems=[],threatSortHigh=true;

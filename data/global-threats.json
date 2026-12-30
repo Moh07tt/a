@@ -54,17 +54,6 @@
   ],
   "items": [
     {
-      "source": "Dark Reading",
-      "sourceType": "media",
-      "verificationStatus": "reported",
-      "sourceReliability": "established_media",
-      "title": "[VIRTUAL EVENT] Know Your Attack Surface: Getting Ahead of Cyber Threats",
-      "url": "https://www.darkreading.com/events/virtual-event-know-your-attack-surface-getting-ahead-of-cyber-threats",
-      "summary": "Know_Your_Attack_EL.jpg",
-      "published": "2027-02-09T16:00:00+00:00",
-      "feedUrl": "https://www.darkreading.com/rss.xml"
-    },
-    {
       "source": "BleepingComputer",
       "sourceType": "media",
       "verificationStatus": "reported",

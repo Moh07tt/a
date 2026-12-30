@@ -569,7 +569,7 @@ function renderThreatList(){
   const statusKey=item.verificationStatus==="official_advisory"?"officialStatus":"reportedStatus";
   const statusLabel=translations[lang][statusKey]||translations.en.reportedStatus;
   tags.push('<span class="intel-tag '+(item.verificationStatus==="official_advisory"?"tag-official":"tag-reported")+'">'+esc(statusLabel)+'</span>');
-  const sourceClass=item.sourceReliability==="primary"?(lang==="ar"?"مصدر أولي":"Primary source"):(lang==="ar"?"ناشر إعلامي معروف":"Established media");
+  const sourceClass=item.sourceReliability==="primary"?(lang==="ar"?"مصدر أولي":"Primary source"):item.sourceReliability==="discovery_aggregator"?(lang==="ar"?"اكتشاف تجميعي — يحتاج تحقق":"Aggregator discovery — verify"):(lang==="ar"?"ناشر إعلامي معروف":"Established media");
   tags.push('<span class="intel-tag tag-source">'+esc(sourceClass)+'</span>');
   if(intel.severity)tags.push('<span class="intel-tag severity-'+intel.severity.replace("sev","").toLowerCase()+'">'+esc(severity)+' · CVSS '+intel.score.toFixed(1)+'</span>');
   if(intel.infrastructure)tags.push('<span class="intel-tag tag-infra">'+esc(translations[lang].infrastructureFlag)+'</span>');

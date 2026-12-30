@@ -41,6 +41,8 @@ jobs:
               ("Dark Reading", "https://www.darkreading.com/rss.xml", "reported", "established_media"),
               ("UK NCSC", "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml", "official_advisory", "primary"),
               ("Help Net Security", "https://www.helpnetsecurity.com/feed/", "reported", "established_media"),
+              ("Google Security Blog", "https://security.googleblog.com/feeds/posts/default?alt=rss", "official_advisory", "primary"),
+              ("SEC Alphabet 8-K filings", "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=1652044&type=8-K&owner=exclude&count=40&output=atom", "official_advisory", "primary"),
           ]
 
           def local_name(tag):
@@ -111,11 +113,63 @@ jobs:
               except Exception as exc:
                   health.append({"source":source,"status":"error","items":0,"feedUrl":feed_url,"error":str(exc)[:220]})
 
+          # Broad discovery layer: GDELT indexes international publishers, including Reuters.
+          # Discovery results are leads, not independently verified incidents.
+          from urllib.parse import urlencode
+          GDELT_QUERIES = [
+              '"cyber attack" OR "data breach" OR ransomware OR "security incident" OR intrusion OR "stolen data"',
+              '(Google OR Microsoft OR Amazon OR Meta OR OpenAI) (breach OR hacked OR cyberattack OR intrusion OR ransomware)',
+          ]
+          for query in GDELT_QUERIES:
+              endpoint = "https://api.gdeltproject.org/api/v2/doc/doc?" + urlencode({
+                  "query": query, "mode": "ArtList", "format": "json",
+                  "maxrecords": 50, "sort": "DateDesc", "timespan": "3days"
+              })
+              try:
+                  request = urllib.request.Request(endpoint, headers={"User-Agent":"MOHAMMED-AL-MOUSAWI-CYBER-INTELLIGENCE/1.2", "Accept":"application/json"})
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      result = json.load(response)
+                  added = 0
+                  for article in result.get("articles", [])[:50]:
+                      title = (article.get("title") or "").strip()
+                      link = urldefrag(article.get("url") or "")[0]
+                      if not title or not link.startswith("https://") or link in seen:
+                          continue
+                      raw_date = article.get("seendate", "")
+                      published_iso = ""
+                      try:
+                          parsed = datetime.datetime.strptime(raw_date, "%Y%m%dT%H%M%SZ").replace(tzinfo=datetime.timezone.utc)
+                          published_iso = parsed.isoformat()
+                      except Exception:
+                          pass
+                      if published_iso:
+                          published_dt = datetime.datetime.fromisoformat(published_iso)
+                          if published_dt > datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=24):
+                              continue
+                      seen.add(link)
+                      domain = (article.get("domain") or "").lower()
+                      items.append({
+                          "source": domain or "GDELT News Discovery",
+                          "sourceType": "media",
+                          "verificationStatus": "reported",
+                          "sourceReliability": "discovery_aggregator",
+                          "title": title[:300],
+                          "url": link,
+                          "summary": clean_summary(article.get("socialimage") or ""),
+                          "published": published_iso,
+                          "feedUrl": endpoint,
+                          "discoverySource": "GDELT"
+                      })
+                      added += 1
+                  health.append({"source":"GDELT discovery: " + query[:55],"status":"ok" if added else "empty","items":added,"feedUrl":endpoint})
+              except Exception as exc:
+                  health.append({"source":"GDELT discovery: " + query[:55],"status":"error","items":0,"feedUrl":endpoint,"error":str(exc)[:220]})
+
           if not items:
               raise SystemExit("All public cyber intelligence feeds failed or returned no usable items: " + json.dumps(health))
           items.sort(key=lambda item: item.get("published") or "", reverse=True)
           payload = {
-              "schemaVersion": 2,
+              "schemaVersion": 3,
               "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
               "refreshIntervalMinutes": 120,
               "sources": health,
@@ -123,7 +177,8 @@ jobs:
               "methodology": {
                   "official_advisory": "Published by an official advisory authority; does not itself prove that a specific organization was breached.",
                   "reported": "Reported by an established media publisher; not independently verified by this platform. Follow the original article and primary sources.",
-                  "sourceReliability": "Describes source class, not the truth of an individual incident."
+                  "sourceReliability": "Describes source class, not the truth of an individual incident.",
+                  "discovery_aggregator": "Aggregated discovery lead; publisher and original article must be reviewed before treating the incident as established."
               }
           }
           pathlib.Path("data/global-threats.json").write_text(json.dumps(payload,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

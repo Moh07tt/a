@@ -155,7 +155,7 @@ jobs:
                           "sourceReliability": "discovery_aggregator",
                           "title": title[:300],
                           "url": link,
-                          "summary": clean_summary(article.get("socialimage") or ""),
+                          "summary": "",
                           "published": published_iso,
                           "feedUrl": endpoint,
                           "discoverySource": "GDELT"

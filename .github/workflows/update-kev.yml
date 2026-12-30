@@ -90,6 +90,10 @@ jobs:
                               published_iso = parsed.astimezone(datetime.timezone.utc).isoformat()
                           except Exception:
                               published_iso = ""
+                      if published_iso:
+                          published_dt = datetime.datetime.fromisoformat(published_iso.replace("Z", "+00:00"))
+                          if published_dt > datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=24):
+                              continue
                       seen.add(link)
                       items.append({
                           "source": source,
